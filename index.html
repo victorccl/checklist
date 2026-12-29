@@ -366,7 +366,10 @@ $("pick").onchange=async e=>{
 
 /* checklist que veio dentro do link */
 async function pelolink(h){note("");try{await abrir(await arquivo.deLink(h))}catch(x){note(x.message)}}
-addEventListener("hashchange",async()=>{const h=location.hash;if(!h)return;history.replaceState(null,"",location.pathname);await inicio;pelolink(h)});
+addEventListener("hashchange",async()=>{const h=location.hash;if(!h)return;await inicio;
+  // página que ficou aberta pode ser antiga: recarrega para pegar a mais nova. O que já foi preenchido está guardado
+  if(store){await fila;return location.reload()}
+  history.replaceState(null,"",location.pathname);pelolink(h)});
 
 /* quem escolhe o arquivo antes de isto terminar espera, para a tela inicial não apagar o checklist */
 const inicio=(async()=>{
