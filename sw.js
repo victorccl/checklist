@@ -7,7 +7,8 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const c = await caches.open(C);
     try {
-      const r = await fetch(e.request, { signal: AbortSignal.timeout(6000) });
+      // no-cache: pergunta ao site se há versão mais nova, em vez de aproveitar a guardada pelo navegador
+      const r = await fetch(e.request.url, { cache: "no-cache", signal: AbortSignal.timeout(6000) });
       if (r.ok) await c.put("./", r.clone());
       return r;
     } catch { return (await c.match("./")) || Response.error() }
