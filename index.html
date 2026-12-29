@@ -7,6 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no,date=no">
+<script>
+/* antes de tudo: guarda o checklist que veio no link e limpa o endereço, para não ficar à vista nem ser copiado */
+var veio=location.hash;if(veio)history.replaceState(null,"",location.pathname);
+</script>
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#10202f;--mut:#51606e;--line:#d3dbe2;--soft:#eef3f8;--blue:#0057a8;--ok:#00703c;--no:#c4161c}
 *{box-sizing:border-box;min-width:0}
@@ -50,8 +54,9 @@ dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:92vh}dialog:
 <body>
 <noscript><p style="padding:16px;background:#fff4d6">Abra este link no Safari ou no Chrome para preencher o checklist.</p></noscript>
 <div id="home" hidden>
-  <header><div class="in"><h1>Checklist da semana</h1><p>Escolha o arquivo que você recebeu pelo WhatsApp.</p></div></header>
+  <header><div class="in"><h1>Checklist da semana</h1><p>Toque no link que você recebeu pelo WhatsApp.</p></div></header>
   <section class="in">
+    <p class="mut">O checklist abre sozinho quando você toca no link. Se recebeu um arquivo, escolha aqui.</p>
     <div class="pk"><label>Escolher checklist<input id="pick" type="file" aria-label="Escolher checklist"></label></div>
     <p class="mut">O nome do arquivo começa com Checklist. Se ele não aparecer, volte ao WhatsApp, abra o arquivo e salve no celular. No iPhone: botão de compartilhar, Salvar em Arquivos.</p>
     <p class="mut">O que você preenche fica só neste celular, até você enviar a resposta pelo WhatsApp.</p>
@@ -158,7 +163,7 @@ function pendUI(root,c){
     c.after&&c.after()}
   paint();return paint;
 }
-/* Formato do arquivo de checklist que vai por WhatsApp. Usado pelo app (gerar) e pelo formulário (ler). */
+/* Formato do checklist que vai por WhatsApp, em link ou em arquivo. Usado pelo app (gerar, linkar) e pelo formulário (ler, deLink). */
 const arquivo = {
   /* d: {pid, nome, w, its, pend, comb}; link: endereço do formulário em branco */
   gerar(d, link) {
@@ -174,6 +179,24 @@ const arquivo = {
       + '<li><b>Abra o link:</b><br><a href="' + esc(link) + '">' + esc(link) + '</a></li>'
       + '<li><b>Toque em Escolher checklist</b> e selecione este arquivo.</li></ol></main>'
       + '<script type="application/json" id="checklist">' + dados + '</' + 'script></body></html>';
+  },
+  /* link com o checklist depois do "#", parte que o navegador não envia ao site. Compactado, não secreto: quem tem o link lê.
+     Só letras, números e "-", para o WhatsApp não cortar nem formatar: "+" vira "-a" e "/" vira "-b" */
+  linkar(d, link) {
+    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || ""]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em]), d.comb.map(c => [c.id, c.t, c.d])];
+    return link + "#1" + require("zlib").deflateRawSync(Buffer.from(JSON.stringify(c)), { level: 9 }).toString("base64").replace(/=+$/, "").replace(/\+/g, "-a").replace(/\//g, "-b");
+  },
+  async deLink(h) {
+    const m = /^#?1([A-Za-z0-9-]+)$/.exec(h), cortado = "O link chegou cortado. Peça para enviar de novo.";
+    if (!m) throw new Error(cortado);
+    if (typeof DecompressionStream === "undefined") throw new Error("Este celular não consegue abrir pelo link. Atualize o sistema ou peça o checklist em arquivo.");
+    let c, d;
+    try {
+      const b = Uint8Array.from(atob(m[1].replace(/-a/g, "+").replace(/-b/g, "/")), x => x.charCodeAt(0));
+      c = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
+      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi]) => ({ id, g, t, h, m, f, ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em]) => ({ id, n, e, f, em })), comb: c[6].map(([id, t, d]) => ({ id, t, d })) };
+    } catch { throw new Error(cortado) }
+    return arquivo.ler(JSON.stringify(d));
   },
   /* devolve os dados do checklist ou lança erro com a mensagem para a pessoa */
   ler(texto) {
@@ -290,6 +313,10 @@ $("pick").onchange=async e=>{
   catch(x){e.target.value="";note(x.message||"Não consegui abrir o arquivo. Tente de novo.")}
 };
 
+/* checklist que veio dentro do link */
+async function pelolink(h){note("");try{await abrir(await arquivo.deLink(h))}catch(x){note(x.message)}}
+addEventListener("hashchange",async()=>{const h=location.hash;if(!h)return;history.replaceState(null,"",location.pathname);await inicio;pelolink(h)});
+
 /* quem escolhe o arquivo antes de isto terminar espera, para a tela inicial não apagar o checklist */
 const inicio=(async()=>{
   try{store=await Promise.race([idb("cobranca-formulario"),new Promise((_,j)=>setTimeout(j,3000))]);await store.set("teste",1);
@@ -297,6 +324,7 @@ const inicio=(async()=>{
     for(const i of await indice())if(Date.now()-i.em>60*864e5)await apagar(i.k)}
   catch{store=null;note(SEM)}
   await home();
+  if(veio){const h=veio;veio="";await pelolink(h)}
   if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 }
