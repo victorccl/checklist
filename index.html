@@ -31,19 +31,19 @@ header{background:var(--blue);color:#fff;padding-block:22px}header .in{display:g
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding-block:14px;border-bottom:1px solid var(--line);align-items:center}
 .it b,.row b{font-weight:600;display:block;overflow-wrap:anywhere}
 .op{display:flex;gap:6px}.op button{background:var(--bg);white-space:nowrap}
-.op [aria-pressed=true]{color:#fff;font-weight:600;background:var(--mut)}.op [aria-pressed=true][data-s=ok]{background:var(--ok)}.op [aria-pressed=true][data-s=no]{background:var(--no)}
+.op [aria-pressed=true]{color:#fff;font-weight:600;background:var(--mut)}.op [aria-pressed=true][data-s=ok]{background:var(--ok)}.op [aria-pressed=true][data-s=no]{background:var(--no)}.op [aria-pressed=true][data-s=mk]{background:#8a5a00}
 .evi{grid-column:1/-1;display:grid;gap:10px;background:var(--soft);border-radius:8px;padding:12px}.alt .evi{background:#fff}
 .st{font-weight:600}.good{color:var(--ok)}.late{color:var(--no);font-weight:600}
 .ths{display:flex;flex-wrap:wrap;gap:10px}.ths:empty{display:none}.th{position:relative;width:92px;height:92px}
 .th>:first-child{display:grid;place-items:center;width:100%;height:100%;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;font-weight:600}
 .th img{width:100%;height:100%;object-fit:cover}.th .rm{position:absolute;top:-8px;right:-8px;width:44px;height:44px;border:0;background:radial-gradient(circle,#10202f 0 13px,transparent 14px);color:#fff;font-size:20px;line-height:1;padding:0}
-.pk{display:flex;flex-wrap:wrap;gap:8px}.pk label{position:relative;display:grid;place-items:center;min-height:44px;padding:4px 16px;border-radius:6px;background:var(--blue);color:#fff;font-weight:600;text-align:center}
+.pk .pc{display:none}.pk{display:flex;flex-wrap:wrap;gap:8px}.pk label{position:relative;display:grid;place-items:center;min-height:44px;padding:4px 16px;border-radius:6px;background:var(--blue);color:#fff;font-weight:600;text-align:center}
 .pk label:focus-within{outline:3px solid #f0a500;outline-offset:2px}.pk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}.done b{text-decoration:line-through;color:var(--mut)}
 dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:92vh}dialog::backdrop{background:#000c}dialog img{display:block;max-width:96vw;max-height:92vh}
 #toast{position:fixed;z-index:5;inset:auto 16px 16px;max-width:420px;margin:auto;background:var(--ink);color:#fff;padding:8px 8px 8px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-@media(hover:hover) and (pointer:fine){.pk .cam{display:none}}
-@media(max-width:620px){.it{grid-template-columns:minmax(0,1fr)}.op button{flex:1;padding:0 6px}.pk label{flex:1 1 9em}}
+@media(hover:hover) and (pointer:fine){.pk .cam{display:none}.pk .pc{display:block}}
+@media(max-width:620px){.it{grid-template-columns:minmax(0,1fr)}.op{flex-wrap:wrap}.op button{flex:1 1 auto;padding:0 6px}.pk label{flex:1 1 9em}}
 
 .sgi{margin-top:4px;font-weight:600;color:var(--blue)}.evi label.mut{display:grid;gap:4px}
 #sb{background:var(--blue);color:#fff}#sb section{display:grid;gap:14px}
@@ -96,7 +96,7 @@ let tE,tt,tEnd;function toast(t,undo,end){clearTimeout(tt);tEnd&&tEnd();tE&&tE.r
 const lastMon=w=>add(w,7).slice(0,7)!==w.slice(0,7);
 const itemsOf=(list,w)=>[...list.filter(i=>i.f!=="m"),...(lastMon(w)?list.filter(i=>i.f==="m").map(i=>({...i,g:"Fechamento do mês"})):[])];
 const evs=v=>Array.isArray(v&&v.ev)?v.ev:[];
-const full=(v,m)=>!!v&&(v.s==="ok"?evs(v).length>=m:(v.s==="no"||v.s==="na")&&(evs(v).length>0||String(v.o||"").trim().length>=5));
+const full=(v,m)=>!!v&&(v.s==="ok"?evs(v).length>=m:(v.s==="no"||v.s==="na")&&String(v.o||"").trim().length>=5);
 function tally(its,R){let ok=0,no=0,na=0,half=0;for(const i of its){const v=(R||{})[i.id];if(!v||!v.s)continue;if(!full(v,i.m)){half++;continue}v.s==="ok"?ok++:v.s==="no"?no++:na++}return{ok,no,na,half,n:its.length,f:its.length-ok-no-na}}
 const score=t=>t.f===t.n&&!t.half?t.n+" itens para responder":t.ok+(t.ok===1?" feito, ":" feitos, ")+t.no+(t.no===1?" não feito":" não feitos")+(t.f?", "+(t.f===1?"falta 1":"faltam "+t.f)+(t.half?" ("+t.half+" sem evidência)":""):". Checklist completo.");
 const TYPES={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf"};
@@ -108,14 +108,16 @@ async function shrink(f){
   catch{if(TYPES[f.type])return f;throw new Error("tipo")}finally{URL.revokeObjectURL(u)}
 }
 async function take(files,one){for(const f of files){try{await one(await shrink(f))}catch(e){note(e.message==="grande"?"Este PDF passa de 10 MB. Anexe um menor ou um print.":e.message==="tipo"?"Este arquivo não é aceito. Use foto, print ou PDF.":"Não consegui guardar o arquivo. Tente de novo.")}}}
-function picker(label,on){const d=el("div","pk");for(const[t,cam]of[["Tirar foto",1],["Escolher print ou arquivo",0]]){const l=el("label",cam?"cam":"",t),n=el("input");n.type="file";n.setAttribute("aria-label",t+": "+label);if(cam){n.accept="image/*";n.setAttribute("capture","environment")}else{n.accept="image/*,application/pdf";n.multiple=true}n.onchange=()=>{const a=[...n.files];n.value="";on(a)};l.append(n);d.append(l)}return d}
+/* so: só foto tirada na hora. No celular o botão abre a câmera; se o aparelho oferecer a galeria, foto antiga é recusada pela data do arquivo */
+const agora=f=>/^image\//.test(f.type)&&!(f.lastModified>0&&Date.now()-f.lastModified>10*6e4);
+function picker(label,on,so){const d=el("div","pk");if(so)d.append(el("p","mut pc","Abra o link no celular para tirar a foto na hora."));for(const[t,cam]of so?[["Tirar foto",1]]:[["Tirar foto",1],["Escolher print ou arquivo",0]]){const l=el("label",cam?"cam":"",t),n=el("input");n.type="file";n.setAttribute("aria-label",t+": "+label);if(cam){n.accept="image/*";n.setAttribute("capture","environment")}else{n.accept="image/*,application/pdf";n.multiple=true}n.onchange=()=>{const a=[...n.files];n.value="";if(so&&!a.every(agora))return note("Esta foto não foi tirada agora. Toque em Tirar foto e fotografe na hora.");on(a)};l.append(n);d.append(l)}return d}
 function zoom(u){const d=el("dialog"),i=el("img");i.src=u;i.alt="Anexo ampliado";d.append(i);d.onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 function thumbs(box,list,url,rm){const sig=list.map(x=>x.id).join();if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   box.replaceChildren(...list.map((x,j)=>{const d=el("div","th");
     if(x.t==="pdf"){const a=el("a","","PDF");a.target="_blank";url(x).then(u=>a.href=u,()=>a.textContent="Sumiu");d.append(a)}
     else{const m=el("img");m.alt="Anexo "+(j+1);const b=btn("",()=>m.src&&zoom(m.src),"","Ampliar anexo "+(j+1));b.append(m);url(x).then(u=>m.src=u,()=>b.textContent="Sumiu");d.append(b)}
     d.append(btn("×",()=>rm(x),"rm","Remover anexo "+(j+1)));return d}))}
-/* ctx: w, its, get(id), save(id,mudança), add(blob,id), url(x), drop(x), after() */
+/* ctx: w, its, get(id), save(id,mudança), add(blob,id), url(x), drop(x), after(); livre: aceita arquivo em qualquer item (app no computador) */
 function checkUI(root,c){
   const per=br(add(c.w,-7))+" a "+br(add(c.w,-1)),busy={};let g="";const rs=[];root.replaceChildren();
   for(const i of c.its){
@@ -123,43 +125,49 @@ function checkUI(root,c){
     const r=el("div","it");r.dataset.i=i.id;const o=el("div","op"),e=el("div","evi"),st=el("p"),th=el("div","ths"),n=el("input");n.id="obs-"+i.id;n.maxLength=300;n.setAttribute("aria-label","Observação: "+i.t);
     for(const[s,l]of[["ok","Feito"],["no","Não feito"],["na","N/A"]]){const b=btn(l,()=>{c.save(i.id,v=>({s:v.s===s?"":s}));paint()});b.dataset.s=s;o.append(b)}
     /* pinta a cada letra: se a tela mudasse só ao sair do campo, o próximo toque se perderia */n.oninput=()=>{c.save(i.id,()=>({o:n.value.trim()}));paint()};
-    e.append(st,th,picker(i.t,async fs=>{busy[i.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,i.id);c.save(i.id,v=>({ev:[...evs(v),x]}))});busy[i.id]=0;paint()}),n);
-    r.append(kids(el("div"),el("b","",i.t),el("span","mut",String(i.h||"").replace("{s}",per)),...(i.sgi?[el("p","sgi",i.sgi)]:[])),o,e);root.append(r);rs.push([i,r,e,st,th,n]);
+    const pk=picker(i.t,async fs=>{busy[i.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,i.id);c.save(i.id,v=>({ev:[...evs(v),x]}))});busy[i.id]=0;paint()},i.c&&!c.livre);e.append(st,th,pk,n);
+    r.append(kids(el("div"),el("b","",i.t),el("span","mut",String(i.h||"").replace("{s}",per)),...(i.sgi?[el("p","sgi",i.sgi)]:[])),o,e);root.append(r);rs.push([i,r,e,st,th,n,pk]);
   }
-  function paint(){for(const[i,r,e,st,th,n]of rs){const v=c.get(i.id),k=evs(v).length,m=v.s==="ok"?i.m:1,good=full(v,i.m);
+  function paint(){for(const[i,r,e,st,th,n,pk]of rs){const v=c.get(i.id),k=evs(v).length,m=v.s==="ok"?i.m:1,good=full(v,i.m);
     for(const b of r.querySelectorAll(".op button"))b.setAttribute("aria-pressed",b.dataset.s===v.s);
-    e.hidden=!v.s;if(n!==document.activeElement)n.value=v.o||"";
-    n.placeholder=v.s==="no"?"Por que não foi feito e o que vai ser feito?":v.s==="na"?"Por que não se aplica nesta semana?":"Observação, se precisar";
+    e.hidden=!v.s;th.hidden=pk.hidden=v.s!=="ok";if(n!==document.activeElement)n.value=v.o||"";
+    n.placeholder=v.s==="no"?"Justificativa: por que não foi feito e o que vai ser feito?":v.s==="na"?"Justificativa: por que não se aplica nesta semana?":"Observação, se precisar";
     st.className="st "+(busy[i.id]?"":good?"good":"late");
-    st.textContent=busy[i.id]?"Preparando…":good?(k?k+(k===1?" anexo":" anexos"):"Justificado"):v.s==="ok"?"Obrigatório: "+(m-k===1?"falta 1 foto":"faltam "+(m-k)+" fotos"):"Obrigatório: anexe uma foto ou escreva o motivo";
+    st.textContent=busy[i.id]?"Preparando…":good?(v.s==="ok"?k+(k===1?" anexo":" anexos"):"Justificado"):v.s==="ok"?"Obrigatório: "+(m-k===1?"falta 1 foto":"faltam "+(m-k)+" fotos"):"Obrigatório: escreva a justificativa";
     thumbs(th,evs(v),c.url,x=>{c.save(i.id,z=>({ev:evs(z).filter(y=>y.id!==x.id)}));paint();toast("Anexo removido.",()=>{c.save(i.id,z=>({ev:[...evs(z),x]}));paint()},()=>c.drop(x))})}
     c.after&&c.after()}
   paint();return paint;
 }
 const idb=(name)=>new Promise((r,j)=>{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onerror=()=>j(q.error);q.onsuccess=()=>{const d=q.result,t=(m,f)=>new Promise((a,b)=>{const x=d.transaction("kv",m),o=f(x.objectStore("kv"));x.oncomplete=()=>a(o.result);x.onerror=x.onabort=()=>b(x.error)});r({get:k=>t("readonly",s=>s.get(k)),set:(k,v)=>t("readwrite",s=>s.put(v,k)),del:k=>t("readwrite",s=>s.delete(k))})}});
 if(typeof module!=="undefined")module.exports={full,itemsOf,tally,score,lastMon,isD,dt,add,iso,today,br,brY,hm,TYPES};
-/* Pendências do SGI, uma por funcionário. Resolvido exige print; Ainda não exige motivo e previsão. */
-const pfull=v=>!!v&&(v.s==="ok"?evs(v).length>0:v.s==="no"&&String(v.o||"").trim().length>=5&&isD(v.d));
+/* Pendências do SGI, uma por funcionário. Resolvido exige print; Exame marcado exige o dia e o comprovante; Ainda não exige motivo e previsão.
+   p.mk {d,w}: exame já marcado em semana anterior. Continua marcado, sem pedir outro comprovante, até a pessoa mudar a resposta ou o dia. */
+const ehExame=p=>/\b(aso|exames?)\b/i.test(p.f||"");
+const pval=(v,p)=>v&&v.s!==undefined?v:p.mk?{...v,s:"mk",d:p.mk.d}:v||{};
+const pfull=(v,p)=>!!v&&(v.s==="ok"?evs(v).length>0:v.s==="mk"?isD(v.d)&&(evs(v).length>0||!!(p&&p.mk&&p.mk.d===v.d)):v.s==="no"&&String(v.o||"").trim().length>=5&&isD(v.d));
 const semanasAberta=(em,w)=>isD(em)?Math.max(0,Math.floor(Math.round((dt(w)-dt(em))/864e5)/7)):0;
-/* ctx: w, list, get(id), save(id,mudança), add(blob,id), url(x), drop(x), after() */
+/* ctx: w, list, get(id), save(id,mudança), add(blob,id), url(x), drop(x), after(), livre */
 function pendUI(root,c){
   const rs=[],busy={};root.replaceChildren();
   for(const p of c.list){
-    const r=el("div","it"),o=el("div","op"),e=el("div","evi"),st=el("p"),th=el("div","ths"),n=el("input"),d=el("input"),dl=el("label","mut","Previsão para resolver"),h=semanasAberta(p.em,c.w);
-    r.dataset.p=p.id;n.maxLength=300;n.placeholder="Por que ainda não foi resolvido?";n.setAttribute("aria-label","Motivo: "+p.n);d.type="date";d.min=c.w;d.setAttribute("aria-label","Previsão: "+p.n);dl.append(d);
-    for(const[s,l]of[["ok","Resolvido"],["no","Ainda não"]]){const b=btn(l,()=>{c.save(p.id,v=>({s:v.s===s?"":s}));paint()},"",l+": "+p.n);b.dataset.s=s;o.append(b)}
-    n.oninput=()=>{c.save(p.id,()=>({o:n.value.trim()}));paint()};d.onchange=()=>{c.save(p.id,()=>({d:d.value}));paint()};
-    const pk=picker(p.n,async fs=>{busy[p.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,p.id);c.save(p.id,v=>({ev:[...evs(v),x]}))});busy[p.id]=0;paint()});
+    const r=el("div","it"),o=el("div","op"),e=el("div","evi"),st=el("p"),th=el("div","ths"),n=el("input"),d=el("input"),dl=el("label","mut"),dt1=el("span"),h=semanasAberta(p.em,c.w),cur=()=>pval(c.get(p.id),p);
+    r.dataset.p=p.id;n.maxLength=300;n.placeholder="Justificativa: por que ainda não foi resolvido?";n.setAttribute("aria-label","Justificativa: "+p.n);d.type="date";d.setAttribute("aria-label","Data: "+p.n);dl.append(dt1,d);
+    /* cada resposta pede um anexo diferente: ao trocar, o anexo da anterior sai, para o comprovante não valer como print de resolvido */
+    const muda=s=>{const a=cur(),l=evs(a),x=a.s===s?"":s;c.save(p.id,()=>({s:x,d:x==="mk"&&p.mk?p.mk.d:"",ev:[]}));paint();if(!l.length)return;if(c.livre)l.forEach(c.drop);else toast("Anexo removido.",()=>{c.save(p.id,()=>({s:a.s,d:a.d||"",ev:l}));paint()},()=>l.forEach(c.drop))};
+    for(const[s,l]of[["ok","Resolvido"],...(ehExame(p)||p.mk?[["mk","Exame marcado"]]:[]),["no","Ainda não"]]){const b=btn(l,()=>muda(s),"",l+": "+p.n);b.dataset.s=s;o.append(b)}
+    const base=()=>{const v=cur();return{s:v.s,d:v.d||""}};
+    n.oninput=()=>{c.save(p.id,()=>({o:n.value.trim()}));paint()};/* também a cada mudança, para a tela não se mexer no próximo toque */d.oninput=d.onchange=()=>{c.save(p.id,()=>({...base(),d:d.value}));paint()};
+    const pk=picker(p.n,async fs=>{busy[p.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,p.id);c.save(p.id,v=>({...base(),ev:[...evs(v),x]}))});busy[p.id]=0;paint()});
     e.append(st,th,pk,n,dl);
-    r.append(kids(el("div"),el("b","",p.n+(p.e?" ("+p.e+")":"")),el("span","mut",p.f),...(h?[el("p","late","Em aberto há "+h+(h===1?" semana":" semanas"))]:[])),o,e);root.append(r);rs.push([p,r,e,st,th,n,d,dl,pk]);
+    r.append(kids(el("div"),el("b","",p.n+(p.e?" ("+p.e+")":"")),el("span","mut",p.f),...(h?[el("p","late","Em aberto há "+h+(h===1?" semana":" semanas"))]:[]),...(p.mk?[el("p","sgi","Exame marcado para "+br(p.mk.d)+(p.mk.d<c.w?". Se já foi feito, marque Resolvido":", informado na semana de "+br(p.mk.w)))]:[])),o,e);root.append(r);rs.push([p,r,e,st,th,n,d,dl,dt1,pk]);
   }
-  function paint(){for(const[p,r,e,st,th,n,d,dl,pk]of rs){const v=c.get(p.id),ok=v.s==="ok",good=pfull(v);
-    for(const b of r.querySelectorAll(".op button"))b.setAttribute("aria-pressed",b.dataset.s===v.s);
-    e.hidden=!v.s;th.hidden=pk.hidden=!ok;n.hidden=dl.hidden=ok;
+  function paint(){for(const[p,r,e,st,th,n,d,dl,dt1,pk]of rs){const v=pval(c.get(p.id),p),s=v.s,good=pfull(v,p),k=evs(v).length;
+    for(const b of r.querySelectorAll(".op button"))b.setAttribute("aria-pressed",b.dataset.s===s);
+    e.hidden=!s;th.hidden=pk.hidden=s==="no";n.hidden=s!=="no";dl.hidden=s==="ok";dt1.textContent=s==="mk"?"Dia do exame":"Previsão para resolver";d.min=s==="mk"?"":c.w;
     if(n!==document.activeElement)n.value=v.o||"";if(d!==document.activeElement)d.value=v.d||"";
     st.className="st "+(busy[p.id]?"":good?"good":"late");
-    st.textContent=busy[p.id]?"Preparando…":good?(ok?"Print anexado":"Motivo e previsão informados"):ok?"Obrigatório: anexe o print do SGI já atualizado":"Obrigatório: escreva o motivo e a previsão";
-    thumbs(th,evs(v),c.url,x=>{c.save(p.id,z=>({ev:evs(z).filter(y=>y.id!==x.id)}));paint();toast("Print removido.",()=>{c.save(p.id,z=>({ev:[...evs(z),x]}));paint()},()=>c.drop(x))})}
+    st.textContent=busy[p.id]?"Preparando…":good?(s==="ok"?"Print anexado":s==="no"?"Justificativa e previsão informadas":k?"Comprovante anexado":"Continua marcado. Quando o exame for feito, marque Resolvido"):s==="ok"?"Obrigatório: anexe o print do SGI já atualizado":s==="mk"?"Obrigatório: "+[...(isD(v.d)?[]:["informe o dia do exame"]),...(k||(p.mk&&p.mk.d===v.d)?[]:["anexe o comprovante da marcação"])].join(" e "):"Obrigatório: escreva a justificativa e a previsão";
+    thumbs(th,evs(v),c.url,x=>{c.save(p.id,z=>({ev:evs(z).filter(y=>y.id!==x.id)}));paint();toast("Anexo removido.",()=>{c.save(p.id,z=>({ev:[...evs(z),x]}));paint()},()=>c.drop(x))})}
     c.after&&c.after()}
   paint();return paint;
 }
@@ -183,7 +191,7 @@ const arquivo = {
   /* link com o checklist depois do "#", parte que o navegador não envia ao site. Compactado, não secreto: quem tem o link lê.
      Só letras, números e "-", para o WhatsApp não cortar nem formatar: "+" vira "-a" e "/" vira "-b" */
   linkar(d, link) {
-    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || ""]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em]), d.comb.map(c => [c.id, c.t, c.d])];
+    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || "", i.c ? 1 : 0]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em, ...(p.mk ? [p.mk.d, p.mk.w] : [])]), d.comb.map(c => [c.id, c.t, c.d])];
     return link + "#1" + require("zlib").deflateRawSync(Buffer.from(JSON.stringify(c)), { level: 9 }).toString("base64").replace(/=+$/, "").replace(/\+/g, "-a").replace(/\//g, "-b");
   },
   async deLink(h) {
@@ -194,7 +202,7 @@ const arquivo = {
     try {
       const b = Uint8Array.from(atob(m[1].replace(/-a/g, "+").replace(/-b/g, "/")), x => x.charCodeAt(0));
       c = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
-      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi]) => ({ id, g, t, h, m, f, ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em]) => ({ id, n, e, f, em })), comb: c[6].map(([id, t, d]) => ({ id, t, d })) };
+      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi, c]) => ({ id, g, t, h, m, f, ...(c ? { c } : {}), ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em, md, mw]) => ({ id, n, e, f, em, ...(md ? { mk: { d: md, w: mw } } : {}) })), comb: c[6].map(([id, t, d]) => ({ id, t, d })) };
     } catch { throw new Error(cortado) }
     return arquivo.ler(JSON.stringify(d));
   },
@@ -208,7 +216,7 @@ const arquivo = {
     const txt = x => typeof x === "string" && x.trim() !== "", dia = x => /^\d{4}-\d\d-\d\d$/.test(x || "");
     const ok = d && d.fmt === "cobranca-checklist" && d.v === 1 && txt(d.pid) && txt(d.nome) && dia(d.w)
       && Array.isArray(d.its) && d.its.length && d.its.every(i => i && txt(i.id) && txt(i.t) && Number.isInteger(i.m) && i.m >= 1)
-      && Array.isArray(d.pend) && d.pend.every(p => p && txt(p.id) && txt(p.n))
+      && Array.isArray(d.pend) && d.pend.every(p => p && txt(p.id) && txt(p.n) && (!p.mk || (dia(p.mk.d) && dia(p.mk.w))))
       && Array.isArray(d.comb) && d.comb.every(c => c && txt(c.id) && txt(c.t));
     return ok ? d : erro("Este arquivo não é um checklist, ou chegou incompleto. Peça para enviar de novo.");
   }
@@ -254,7 +262,7 @@ async function abrir(d){
 }
 
 function after(){
-  const t=tally(D.its,S.R),x=t.n-t.na||1,pf=D.pend.filter(p=>!pfull(S.P[p.id])).length;
+  const t=tally(D.its,S.R),x=t.n-t.na||1,pf=D.pend.filter(p=>!pfull(pval(S.P[p.id],p),p)).length;
   $("psub").textContent=(pf?pf+" de "+D.pend.length+" para responder.":"Todas respondidas.")+(isD(D.sgi)?" Lista tirada do SGI em "+brY(D.sgi)+".":"");
   $("b1").style.width=100*t.ok/x+"%";$("b2").style.width=100*t.no/x+"%";$("score").textContent=score(t);
   $("sinfo").textContent=(t.f||pf)?"Falta responder: "+[...(t.f?[t.f+(t.f===1?" item":" itens")]:[]),...(pf?[pf+(pf===1?" pendência":" pendências")+" do SGI"]:[])].join(" e ")+".":"Tudo respondido. Gere o arquivo de resposta e envie pelo WhatsApp.";
@@ -285,14 +293,14 @@ const b64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(
 const pack=async l=>{const a=[];for(const x of l){const b=blobs.get(x.id);a.push({type:b.type,b64:await b64(b)})}return a};
 async function build(){
   const R={},P={};
-  for(const i of D.its){const v=S.R[i.id];R[i.id]={s:v.s,o:v.o||"",ev:await pack(evs(v))}}
-  for(const p of D.pend){const v=S.P[p.id];P[p.id]=v.s==="ok"?{s:"ok",ok:today(),ev:await pack(evs(v))}:{s:"no",o:v.o,d:v.d,ev:[]}}
+  for(const i of D.its){const v=S.R[i.id];R[i.id]={s:v.s,o:v.o||"",ev:v.s==="ok"?await pack(evs(v)):[]}}
+  for(const p of D.pend){const v=pval(S.P[p.id],p);P[p.id]=v.s==="ok"?{s:"ok",ok:today(),ev:await pack(evs(v))}:v.s==="mk"?{s:"mk",d:v.d,ev:await pack(evs(v))}:{s:"no",o:v.o,d:v.d,ev:[]}}
   const C=D.comb.filter(c=>S.C[c.id]).map(c=>c.id),arq=D.nome.normalize("NFD").replace(/[^A-Za-z0-9 ]/g,"").trim()||"pessoa";
   return new File([JSON.stringify({fmt:"cobranca-resposta",v:2,pid:D.pid,w:D.w,em:new Date().toISOString(),ids:D.its.map(i=>i.id),pend:D.pend.map(p=>p.id),R,P,C})],"Resposta "+arq+" "+D.w+".txt",{type:"text/plain"});
 }
 const baixar=f=>{const a=el("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 $("send").onclick=async()=>{
-  const mi=D.its.find(i=>!full(S.R[i.id],i.m)),mp=!mi&&D.pend.find(p=>!pfull(S.P[p.id]));
+  const mi=D.its.find(i=>!full(S.R[i.id],i.m)),mp=!mi&&D.pend.find(p=>!pfull(pval(S.P[p.id],p),p));
   if(mi||mp){$("sinfo").textContent="Ainda falta: "+(mi?mi.t:mp.n)+".";document.querySelector(mi?'[data-i="'+CSS.escape(mi.id)+'"]':'[data-p="'+CSS.escape(mp.id)+'"]').scrollIntoView({block:"center"});return}
   $("send").disabled=true;
   try{const f=await build();ready=f;
