@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src https://checklist-caixa.obra-7k2.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Checklist da semana</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -59,7 +59,7 @@ dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:92vh}dialog:
     <p class="mut">O checklist abre sozinho quando você toca no link. Se recebeu um arquivo, escolha aqui.</p>
     <div class="pk"><label>Escolher checklist<input id="pick" type="file" aria-label="Escolher checklist"></label></div>
     <p class="mut">O nome do arquivo começa com Checklist. Se ele não aparecer, volte ao WhatsApp, abra o arquivo e salve no celular. No iPhone: botão de compartilhar, Salvar em Arquivos.</p>
-    <p class="mut">O que você preenche fica só neste celular, até você enviar a resposta pelo WhatsApp.</p>
+    <p class="mut">O que você preenche fica só neste celular, até você enviar a resposta.</p>
   </section>
   <div class="alt" id="ant"><section class="in"><h2>Já abertos neste celular</h2><div id="lista"></div></section></div>
 </div>
@@ -72,6 +72,7 @@ dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:92vh}dialog:
     <div id="sb"><section class="in">
       <p id="sinfo" aria-live="polite"></p>
       <button id="send" type="button">Gerar arquivo de resposta</button>
+      <p id="env" role="status" hidden></p>
       <div id="fim" hidden>
         <p>Resposta pronta: <b id="arq"></b> (<span id="tam"></span>).</p>
         <p id="como"></p>
@@ -173,7 +174,7 @@ function pendUI(root,c){
 }
 /* Formato do checklist que vai por WhatsApp, em link ou em arquivo. Usado pelo app (gerar, linkar) e pelo formulário (ler, deLink). */
 const arquivo = {
-  /* d: {pid, nome, w, its, pend, comb}; link: endereço do formulário em branco */
+  /* d: {pid, nome, w, its, pend, comb, cx}; cx (só no link): chave para trancar a resposta, lugar na caixa de entrada e selo; link: endereço do formulário em branco */
   gerar(d, link) {
     const esc = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
     const br = d.w.split("-").reverse().join("/");
@@ -191,7 +192,7 @@ const arquivo = {
   /* link com o checklist depois do "#", parte que o navegador não envia ao site. Compactado, não secreto: quem tem o link lê.
      Só letras, números e "-", para o WhatsApp não cortar nem formatar: "+" vira "-a" e "/" vira "-b" */
   linkar(d, link) {
-    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || "", i.c ? 1 : 0]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em, ...(p.mk ? [p.mk.d, p.mk.w] : [])]), d.comb.map(c => [c.id, c.t, c.d])];
+    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || "", i.c ? 1 : 0]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em, ...(p.mk ? [p.mk.d, p.mk.w] : [])]), d.comb.map(c => [c.id, c.t, c.d]), ...(d.cx ? [[d.cx.p, d.cx.l, d.cx.s]] : [])];
     return link + "#1" + require("zlib").deflateRawSync(Buffer.from(JSON.stringify(c)), { level: 9 }).toString("base64").replace(/=+$/, "").replace(/\+/g, "-a").replace(/\//g, "-b");
   },
   async deLink(h) {
@@ -202,7 +203,7 @@ const arquivo = {
     try {
       const b = Uint8Array.from(atob(m[1].replace(/-a/g, "+").replace(/-b/g, "/")), x => x.charCodeAt(0));
       c = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
-      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi, c]) => ({ id, g, t, h, m, f, ...(c ? { c } : {}), ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em, md, mw]) => ({ id, n, e, f, em, ...(md ? { mk: { d: md, w: mw } } : {}) })), comb: c[6].map(([id, t, d]) => ({ id, t, d })) };
+      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi, c]) => ({ id, g, t, h, m, f, ...(c ? { c } : {}), ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em, md, mw]) => ({ id, n, e, f, em, ...(md ? { mk: { d: md, w: mw } } : {}) })), comb: c[6].map(([id, t, d]) => ({ id, t, d })), ...(c[7] ? { cx: { p: c[7][0], l: c[7][1], s: c[7][2] } } : {}) };
     } catch { throw new Error(cortado) }
     return arquivo.ler(JSON.stringify(d));
   },
@@ -217,11 +218,37 @@ const arquivo = {
     const ok = d && d.fmt === "cobranca-checklist" && d.v === 1 && txt(d.pid) && txt(d.nome) && dia(d.w)
       && Array.isArray(d.its) && d.its.length && d.its.every(i => i && txt(i.id) && txt(i.t) && Number.isInteger(i.m) && i.m >= 1)
       && Array.isArray(d.pend) && d.pend.every(p => p && txt(p.id) && txt(p.n) && (!p.mk || (dia(p.mk.d) && dia(p.mk.w))))
-      && Array.isArray(d.comb) && d.comb.every(c => c && txt(c.id) && txt(c.t));
+      && Array.isArray(d.comb) && d.comb.every(c => c && txt(c.id) && txt(c.t))
+      && (!d.cx || (/^[\w-]{87}$/.test(d.cx.p) && /^[\w-]{22}$/.test(d.cx.l) && /^[\w-]{22}$/.test(d.cx.s)));
     return ok ? d : erro("Este arquivo não é um checklist, ou chegou incompleto. Peça para enviar de novo.");
   }
 };
 if (typeof module !== "undefined") module.exports = arquivo;
+/* Tranca a resposta no celular para só o computador do Victor abrir. Usado pelo formulário (trancar) e pelo app (abrir).
+   Chave de uma vez só (ECDH P-256) + AES-GCM. "lugar" amarra a resposta à pessoa e à semana do link. */
+const cofre = {
+  b64: b => { let s = ""; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") },
+  un64: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)),
+  async passa(b, T) { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new T("deflate-raw"))).arrayBuffer()) },
+  async chave(priv, pub, sal, uso) {
+    const s = await crypto.subtle.deriveBits({ name: "ECDH", public: pub }, priv, 256), h = await crypto.subtle.importKey("raw", s, "HKDF", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: sal, info: new TextEncoder().encode("checklist-1") }, h, { name: "AES-GCM", length: 256 }, false, [uso]);
+  },
+  async trancar(texto, pub, lugar) {
+    const EC = { name: "ECDH", namedCurve: "P-256" }, eu = await crypto.subtle.generateKey(EC, false, ["deriveBits"]), minha = new Uint8Array(await crypto.subtle.exportKey("raw", eu.publicKey));
+    const k = await cofre.chave(eu.privateKey, await crypto.subtle.importKey("raw", cofre.un64(pub), EC, false, []), minha, "encrypt"), iv = crypto.getRandomValues(new Uint8Array(12));
+    const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(lugar) }, k, await cofre.passa(new TextEncoder().encode(texto), CompressionStream));
+    return new Blob([minha, iv, c]);
+  },
+  async abrir(b, priv, lugar) {
+    const EC = { name: "ECDH", namedCurve: "P-256" }, dela = b.subarray(0, 65);
+    const k = await cofre.chave(await crypto.subtle.importKey("jwk", priv, EC, false, ["deriveBits"]), await crypto.subtle.importKey("raw", dela, EC, false, []), dela, "decrypt");
+    const c = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(65, 77), additionalData: new TextEncoder().encode(lugar) }, k, b.subarray(77));
+    return new TextDecoder().decode(await cofre.passa(c, DecompressionStream));
+  }
+};
+if (typeof module !== "undefined") module.exports = cofre;
+const CAIXA="https://checklist-caixa.obra-7k2.workers.dev";
 {
 /* Guardado neste celular: "indice" (lista), "c:"+chave (checklist), "s:"+chave (respostas), "f:"+id (foto ou PDF) */
 let store=null,D=null,S=null,KEY="",ready=null,fila=Promise.resolve();
@@ -233,8 +260,8 @@ const refs=s=>[...Object.values(s.R),...Object.values(s.P)].flatMap(evs);
 const limpo=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{...v,ev:evs(v).map(({id,t})=>({id,t}))}]));
 
 function keep(){
-  ready=null;$("fim").hidden=true;
-  const k=KEY,s={R:limpo(S.R),P:limpo(S.P),C:{...S.C}};grava(st=>st.set("s:"+k,s));
+  ready=null;$("fim").hidden=$("env").hidden=true;delete S.env;
+  const k=KEY,s={R:limpo(S.R),P:limpo(S.P),C:{...S.C}};grava(st=>st.set("s:"+k,s));enviado();
 }
 const url=async x=>{if(!urls.has(x.id)){const b=blobs.get(x.id);if(!b)throw 0;urls.set(x.id,URL.createObjectURL(b))}return urls.get(x.id)};
 async function mk(b){
@@ -252,7 +279,7 @@ async function apagar(k){
 async function abrir(d){
   D=d;KEY=chave(d);S={R:{},P:{},C:{}};
   if(store)try{
-    const s=await store.get("s:"+KEY);if(s)S={R:s.R||{},P:s.P||{},C:s.C||{}};
+    const s=await store.get("s:"+KEY);if(s)S={R:s.R||{},P:s.P||{},C:s.C||{},...(s.env?{env:s.env}:{})};
     for(const x of refs(S))if(!blobs.has(x.id)){const f=await store.get("f:"+x.id);if(f)blobs.set(x.id,new Blob([f.buf],{type:f.type}))}
     for(const o of [S.R,S.P])for(const v of Object.values(o))v.ev=evs(v).filter(x=>blobs.has(x.id));
         await store.set("c:"+KEY,d);
@@ -265,11 +292,14 @@ function after(){
   const t=tally(D.its,S.R),x=t.n-t.na||1,pf=D.pend.filter(p=>!pfull(pval(S.P[p.id],p),p)).length;
   $("psub").textContent=(pf?pf+" de "+D.pend.length+" para responder.":"Todas respondidas.")+(isD(D.sgi)?" Lista tirada do SGI em "+brY(D.sgi)+".":"");
   $("b1").style.width=100*t.ok/x+"%";$("b2").style.width=100*t.no/x+"%";$("score").textContent=score(t);
-  $("sinfo").textContent=(t.f||pf)?"Falta responder: "+[...(t.f?[t.f+(t.f===1?" item":" itens")]:[]),...(pf?[pf+(pf===1?" pendência":" pendências")+" do SGI"]:[])].join(" e ")+".":"Tudo respondido. Gere o arquivo de resposta e envie pelo WhatsApp.";
+  $("sinfo").textContent=(t.f||pf)?"Falta responder: "+[...(t.f?[t.f+(t.f===1?" item":" itens")]:[]),...(pf?[pf+(pf===1?" pendência":" pendências")+" do SGI"]:[])].join(" e ")+".":direto()?S.env?"Tudo respondido e enviado.":"Tudo respondido. Toque em Enviar resposta.":"Tudo respondido. Gere o arquivo de resposta e envie pelo WhatsApp.";
 }
+/* envio direto: só com a caixa ligada e com link que traz a chave. Sem isso, vale o arquivo pelo WhatsApp */
+const direto=()=>!!(CAIXA&&D&&D.cx&&crypto.subtle&&typeof CompressionStream!=="undefined");
+const enviado=()=>{$("env").hidden=!S.env;$("env").textContent=S.env?"Resposta enviada em "+hm(S.env)+". Pode fechar esta página.":"";$("send").textContent=!direto()?"Gerar arquivo de resposta":S.env?"Enviar de novo":"Enviar resposta"};
 function tela(){
   $("home").hidden=true;$("tela").hidden=false;$("nome").textContent="Checklist de "+D.nome;$("dia").textContent="Segunda, "+brY(D.w);
-  ready=null;$("fim").hidden=true;
+  ready=null;$("fim").hidden=true;enviado();
   checkUI($("list"),{w:D.w,its:D.its,get:i=>S.R[i]||{},save:(i,f)=>{const v=S.R[i]||{};S.R[i]={...v,...f(v)};keep()},add:mk,url,drop,after});
   pendUI($("pend"),{w:D.w,list:D.pend,get:i=>S.P[i]||{},save:(i,f)=>{const v=S.P[i]||{};S.P[i]={...v,...f(v)};keep()},add:mk,url,drop,after});
   const cb=()=>$("comb").replaceChildren(...D.comb.map(c=>{const on=!!S.C[c.id],r=el("div","row"+(on?" done":""));
@@ -299,14 +329,27 @@ async function build(){
   return new File([JSON.stringify({fmt:"cobranca-resposta",v:2,pid:D.pid,w:D.w,em:new Date().toISOString(),ids:D.its.map(i=>i.id),pend:D.pend.map(p=>p.id),R,P,C})],"Resposta "+arq+" "+D.w+".txt",{type:"text/plain"});
 }
 const baixar=f=>{const a=el("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+/* tranca e manda em partes de 4 MB; cada parte tenta 3 vezes */
+async function enviar(f){
+  const cx=D.cx,b=await cofre.trancar(await f.text(),cx.p,cx.l),T=4e6,n=Math.ceil(b.size/T),envio=rid();if(n>40)throw 0;
+  for(let i=0;i<n;i++){$("env").textContent="Enviando"+(n>1?", parte "+(i+1)+" de "+n:"")+"… Não feche esta página.";
+    for(let v=1;;v++)try{const r=await fetch(CAIXA+"/r/"+cx.l+"."+envio+"."+i+"."+n,{method:"PUT",headers:{authorization:cx.s,"content-type":"application/octet-stream"},body:await b.slice(i*T,(i+1)*T).arrayBuffer(),signal:AbortSignal.timeout(180000)});if(!r.ok)throw 0;break}
+      catch(e){if(v===3)throw e;await new Promise(r=>setTimeout(r,1500*v))}}
+}
 $("send").onclick=async()=>{
   const mi=D.its.find(i=>!full(S.R[i.id],i.m)),mp=!mi&&D.pend.find(p=>!pfull(pval(S.P[p.id],p),p));
   if(mi||mp){$("sinfo").textContent="Ainda falta: "+(mi?mi.t:mp.n)+".";document.querySelector(mi?'[data-i="'+CSS.escape(mi.id)+'"]':'[data-p="'+CSS.escape(mp.id)+'"]').scrollIntoView({block:"center"});return}
   $("send").disabled=true;
-  try{const f=await build();ready=f;
+  try{const f=await build();ready=f;let falhou=false;
+    if(direto()){const s=S,k=KEY;$("fim").hidden=true;$("env").hidden=false;
+      try{await enviar(f);
+        // se mexeu em algo enquanto enviava, o que chegou é a versão anterior
+        if(ready===f&&S===s){s.env=new Date().toISOString();grava(async st=>{const g=await st.get("s:"+k);if(g)await st.set("s:"+k,{...g,env:s.env})});$("sinfo").textContent="Tudo respondido e enviado."}else if(S===s)note("Você mudou algo durante o envio. Envie de novo.");
+        enviado();$("send").disabled=false;return}
+      catch{if(ready!==f||S!==s){enviado();$("send").disabled=false;return}falhou=true;$("env").textContent="Não consegui enviar. Tudo está guardado neste celular. Confira a internet e toque de novo em Enviar resposta. Se não der, use o WhatsApp:"}}
     let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch{}
     $("share").hidden=!can;$("arq").textContent=f.name;$("tam").textContent=f.size<1e6?Math.ceil(f.size/1e3)+" KB":(f.size/1e6).toFixed(1).replace(".",",")+" MB";
-    $("como").textContent=can?"Toque em Enviar pelo WhatsApp e escolha a conversa.":"Toque em Salvar no celular. Depois, no WhatsApp, toque em anexar, escolha Documento e selecione este arquivo.";
+    $("como").textContent=falhou&&can?"O WhatsApp envia quando a internet voltar.":can?"Toque em Enviar pelo WhatsApp e escolha a conversa.":"Toque em Salvar no celular. Depois, no WhatsApp, toque em anexar, escolha Documento e selecione este arquivo.";
     $("fim").hidden=false;$("fim").scrollIntoView({block:"nearest"});
   }catch{$("sinfo").textContent="Não consegui gerar o arquivo. Tente de novo."}
   $("send").disabled=false;
