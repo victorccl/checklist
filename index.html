@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Checklist da semana</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no,date=no">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#10202f;--mut:#51606e;--line:#d3dbe2;--soft:#eef3f8;--blue:#0057a8;--ok:#00703c;--no:#c4161c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.in{max-width:960px;margin:auto;padding-inline:16px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,6vw,40px);line-height:1.08}h2{font-size:24px;line-height:1.15}
+.mut{color:var(--mut);font-size:15px}[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;border-radius:6px;background:transparent;border:1px solid var(--line);padding:0 14px}
+input:not([type=file]),select{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;width:100%}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+section{padding-block:26px}.alt{background:var(--soft)}
+header{background:var(--blue);color:#fff;padding-block:22px}header .in{display:grid;gap:14px}
+.bts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}header button{border-color:#ffffff99;color:#fff}header .hot{background:#fff;color:var(--blue);font-weight:600}
+.pri{background:var(--blue);color:#fff;border:0;font-weight:600}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#ffffff40}.bar i{display:block}.bar i:first-child{background:#fff}.bar i+i{background:#ff8d8d}
+#msg{background:#fff4d6;padding:10px 16px;text-align:center}#msg:empty{display:none}
+.g{margin-top:18px;font-size:18px;color:var(--blue)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding-block:14px;border-bottom:1px solid var(--line);align-items:center}
+.it b,.row b{font-weight:600;display:block;overflow-wrap:anywhere}
+.op{display:flex;gap:6px}.op button{background:var(--bg);white-space:nowrap}
+.op [aria-pressed=true]{color:#fff;font-weight:600;background:var(--mut)}.op [aria-pressed=true][data-s=ok]{background:var(--ok)}.op [aria-pressed=true][data-s=no]{background:var(--no)}
+.evi{grid-column:1/-1;display:grid;gap:10px;background:var(--soft);border-radius:8px;padding:12px}.alt .evi{background:#fff}
+.st{font-weight:600}.good{color:var(--ok)}.late{color:var(--no);font-weight:600}
+.ths{display:flex;flex-wrap:wrap;gap:10px}.ths:empty{display:none}.th{position:relative;width:92px;height:92px}
+.th>:first-child{display:grid;place-items:center;width:100%;height:100%;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;font-weight:600}
+.th img{width:100%;height:100%;object-fit:cover}.th .rm{position:absolute;top:-8px;right:-8px;width:44px;height:44px;border:0;background:radial-gradient(circle,#10202f 0 13px,transparent 14px);color:#fff;font-size:20px;line-height:1;padding:0}
+.pk{display:flex;flex-wrap:wrap;gap:8px}.pk label{position:relative;display:grid;place-items:center;min-height:44px;padding:4px 16px;border-radius:6px;background:var(--blue);color:#fff;font-weight:600;text-align:center}
+.pk label:focus-within{outline:3px solid #f0a500;outline-offset:2px}.pk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}.done b{text-decoration:line-through;color:var(--mut)}
+dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:92vh}dialog::backdrop{background:#000c}dialog img{display:block;max-width:96vw;max-height:92vh}
+#toast{position:fixed;z-index:5;inset:auto 16px 16px;max-width:420px;margin:auto;background:var(--ink);color:#fff;padding:8px 8px 8px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(hover:hover) and (pointer:fine){.pk .cam{display:none}}
+@media(max-width:620px){.it{grid-template-columns:minmax(0,1fr)}.op button{flex:1;padding:0 6px}.pk label{flex:1 1 9em}}
+
+.sgi{margin-top:4px;font-weight:600;color:var(--blue)}.evi label.mut{display:grid;gap:4px}
+#sb{background:var(--blue);color:#fff}#sb section{display:grid;gap:14px}
+#send,#share{background:#fff;color:var(--blue);border:0;font-weight:700;min-height:52px}#again{border-color:#fff;color:#fff}#fim{display:grid;gap:12px}
+#home section{display:grid;gap:14px}#home .pk label{min-height:56px;font-size:18px}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px;background:#fff4d6">Abra este link no Safari ou no Chrome para preencher o checklist.</p></noscript>
+<div id="home" hidden>
+  <header><div class="in"><h1>Checklist da semana</h1><p>Escolha o arquivo que você recebeu pelo WhatsApp.</p></div></header>
+  <section class="in">
+    <div class="pk"><label>Escolher checklist<input id="pick" type="file" aria-label="Escolher checklist"></label></div>
+    <p class="mut">O nome do arquivo começa com Checklist. Se ele não aparecer, volte ao WhatsApp, abra o arquivo e salve no celular. No iPhone: botão de compartilhar, Salvar em Arquivos.</p>
+    <p class="mut">O que você preenche fica só neste celular, até você enviar a resposta pelo WhatsApp.</p>
+  </section>
+  <div class="alt" id="ant"><section class="in"><h2>Já abertos neste celular</h2><div id="lista"></div></section></div>
+</div>
+<div id="tela" hidden>
+  <header><div class="in"><h1 id="nome"></h1><p id="dia"></p><div class="bar"><i id="b1"></i><i id="b2"></i></div><p id="score"></p><div class="bts"><button id="voltar" type="button">Trocar checklist</button></div></div></header>
+  <main>
+    <section class="in"><h2>Checklist</h2><div id="list"></div></section>
+    <div class="alt" id="sp"><section class="in"><h2>Pessoas no SGI que têm que ter atualização</h2><p class="mut" id="psub"></p><div id="pend"></div></section></div>
+    <section class="in" id="sc"><h2>Combinados</h2><div id="comb"></div></section>
+    <div id="sb"><section class="in">
+      <p id="sinfo" aria-live="polite"></p>
+      <button id="send" type="button">Gerar arquivo de resposta</button>
+      <div id="fim" hidden>
+        <p>Resposta pronta: <b id="arq"></b> (<span id="tam"></span>).</p>
+        <p id="como"></p>
+        <button id="share" type="button">Enviar pelo WhatsApp</button>
+        <button id="again" type="button">Salvar no celular</button>
+      </div>
+    </section></div>
+  </main>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const dt=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||""),br=s=>isD(s)?s.slice(8)+"/"+s.slice(5,7):"",brY=s=>isD(s)?br(s)+"/"+s.slice(0,4):"";
+const hm=s=>{const x=new Date(s);return isNaN(x)?"":p2(x.getDate())+"/"+p2(x.getMonth()+1)+" às "+p2(x.getHours())+":"+p2(x.getMinutes())};
+const today=()=>iso(new Date()),rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(t,f,c,l)=>{const b=el("button",c||"",t);b.type="button";if(l)b.setAttribute("aria-label",l);b.onclick=f;return b};
+const kids=(e,...k)=>{e.append(...k);return e};
+let msgE=null;const note=t=>{if(!msgE){msgE=el("div");msgE.id="msg";msgE.setAttribute("role","status");document.body.prepend(msgE)}msgE.textContent=t||"";if(t)msgE.scrollIntoView({block:"nearest"})};
+let tE,tt,tEnd;function toast(t,undo,end){clearTimeout(tt);tEnd&&tEnd();tE&&tE.remove();tEnd=end||null;tE=el("div");tE.id="toast";const me=tE;tE.append(el("span","",t),btn("Desfazer",()=>{clearTimeout(tt);tEnd=null;me.remove();undo()}));document.body.append(tE);tt=setTimeout(()=>{me.remove();tEnd&&tEnd();tEnd=null},7000)}
+const lastMon=w=>add(w,7).slice(0,7)!==w.slice(0,7);
+const itemsOf=(list,w)=>[...list.filter(i=>i.f!=="m"),...(lastMon(w)?list.filter(i=>i.f==="m").map(i=>({...i,g:"Fechamento do mês"})):[])];
+const evs=v=>Array.isArray(v&&v.ev)?v.ev:[];
+const full=(v,m)=>!!v&&(v.s==="ok"?evs(v).length>=m:(v.s==="no"||v.s==="na")&&(evs(v).length>0||String(v.o||"").trim().length>=5));
+function tally(its,R){let ok=0,no=0,na=0,half=0;for(const i of its){const v=(R||{})[i.id];if(!v||!v.s)continue;if(!full(v,i.m)){half++;continue}v.s==="ok"?ok++:v.s==="no"?no++:na++}return{ok,no,na,half,n:its.length,f:its.length-ok-no-na}}
+const score=t=>t.f===t.n&&!t.half?t.n+" itens para responder":t.ok+(t.ok===1?" feito, ":" feitos, ")+t.no+(t.no===1?" não feito":" não feitos")+(t.f?", "+(t.f===1?"falta 1":"faltam "+t.f)+(t.half?" ("+t.half+" sem evidência)":""):". Checklist completo.");
+const TYPES={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf"};
+async function shrink(f){
+  if(f.type==="application/pdf"){if(f.size>10e6)throw new Error("grande");return f}
+  const u=URL.createObjectURL(f);
+  try{const m=new Image();m.src=u;await m.decode();const k=Math.min(1,1600/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(m.naturalWidth*k);c.height=Math.round(m.naturalHeight*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
+    return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),"image/jpeg",.8))}
+  catch{if(TYPES[f.type])return f;throw new Error("tipo")}finally{URL.revokeObjectURL(u)}
+}
+async function take(files,one){for(const f of files){try{await one(await shrink(f))}catch(e){note(e.message==="grande"?"Este PDF passa de 10 MB. Anexe um menor ou um print.":e.message==="tipo"?"Este arquivo não é aceito. Use foto, print ou PDF.":"Não consegui guardar o arquivo. Tente de novo.")}}}
+function picker(label,on){const d=el("div","pk");for(const[t,cam]of[["Tirar foto",1],["Escolher print ou arquivo",0]]){const l=el("label",cam?"cam":"",t),n=el("input");n.type="file";n.setAttribute("aria-label",t+": "+label);if(cam){n.accept="image/*";n.setAttribute("capture","environment")}else{n.accept="image/*,application/pdf";n.multiple=true}n.onchange=()=>{const a=[...n.files];n.value="";on(a)};l.append(n);d.append(l)}return d}
+function zoom(u){const d=el("dialog"),i=el("img");i.src=u;i.alt="Anexo ampliado";d.append(i);d.onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+function thumbs(box,list,url,rm){const sig=list.map(x=>x.id).join();if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  box.replaceChildren(...list.map((x,j)=>{const d=el("div","th");
+    if(x.t==="pdf"){const a=el("a","","PDF");a.target="_blank";url(x).then(u=>a.href=u,()=>a.textContent="Sumiu");d.append(a)}
+    else{const m=el("img");m.alt="Anexo "+(j+1);const b=btn("",()=>m.src&&zoom(m.src),"","Ampliar anexo "+(j+1));b.append(m);url(x).then(u=>m.src=u,()=>b.textContent="Sumiu");d.append(b)}
+    d.append(btn("×",()=>rm(x),"rm","Remover anexo "+(j+1)));return d}))}
+/* ctx: w, its, get(id), save(id,mudança), add(blob,id), url(x), drop(x), after() */
+function checkUI(root,c){
+  const per=br(add(c.w,-7))+" a "+br(add(c.w,-1)),busy={};let g="";const rs=[];root.replaceChildren();
+  for(const i of c.its){
+    if(i.g!==g){g=i.g;root.append(el("h3","g",g))}
+    const r=el("div","it");r.dataset.i=i.id;const o=el("div","op"),e=el("div","evi"),st=el("p"),th=el("div","ths"),n=el("input");n.id="obs-"+i.id;n.maxLength=300;n.setAttribute("aria-label","Observação: "+i.t);
+    for(const[s,l]of[["ok","Feito"],["no","Não feito"],["na","N/A"]]){const b=btn(l,()=>{c.save(i.id,v=>({s:v.s===s?"":s}));paint()});b.dataset.s=s;o.append(b)}
+    /* pinta a cada letra: se a tela mudasse só ao sair do campo, o próximo toque se perderia */n.oninput=()=>{c.save(i.id,()=>({o:n.value.trim()}));paint()};
+    e.append(st,th,picker(i.t,async fs=>{busy[i.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,i.id);c.save(i.id,v=>({ev:[...evs(v),x]}))});busy[i.id]=0;paint()}),n);
+    r.append(kids(el("div"),el("b","",i.t),el("span","mut",String(i.h||"").replace("{s}",per)),...(i.sgi?[el("p","sgi",i.sgi)]:[])),o,e);root.append(r);rs.push([i,r,e,st,th,n]);
+  }
+  function paint(){for(const[i,r,e,st,th,n]of rs){const v=c.get(i.id),k=evs(v).length,m=v.s==="ok"?i.m:1,good=full(v,i.m);
+    for(const b of r.querySelectorAll(".op button"))b.setAttribute("aria-pressed",b.dataset.s===v.s);
+    e.hidden=!v.s;if(n!==document.activeElement)n.value=v.o||"";
+    n.placeholder=v.s==="no"?"Por que não foi feito e o que vai ser feito?":v.s==="na"?"Por que não se aplica nesta semana?":"Observação, se precisar";
+    st.className="st "+(busy[i.id]?"":good?"good":"late");
+    st.textContent=busy[i.id]?"Preparando…":good?(k?k+(k===1?" anexo":" anexos"):"Justificado"):v.s==="ok"?"Obrigatório: "+(m-k===1?"falta 1 foto":"faltam "+(m-k)+" fotos"):"Obrigatório: anexe uma foto ou escreva o motivo";
+    thumbs(th,evs(v),c.url,x=>{c.save(i.id,z=>({ev:evs(z).filter(y=>y.id!==x.id)}));paint();toast("Anexo removido.",()=>{c.save(i.id,z=>({ev:[...evs(z),x]}));paint()},()=>c.drop(x))})}
+    c.after&&c.after()}
+  paint();return paint;
+}
+const idb=(name)=>new Promise((r,j)=>{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onerror=()=>j(q.error);q.onsuccess=()=>{const d=q.result,t=(m,f)=>new Promise((a,b)=>{const x=d.transaction("kv",m),o=f(x.objectStore("kv"));x.oncomplete=()=>a(o.result);x.onerror=x.onabort=()=>b(x.error)});r({get:k=>t("readonly",s=>s.get(k)),set:(k,v)=>t("readwrite",s=>s.put(v,k)),del:k=>t("readwrite",s=>s.delete(k))})}});
+if(typeof module!=="undefined")module.exports={full,itemsOf,tally,score,lastMon,isD,dt,add,iso,today,br,brY,hm,TYPES};
+/* Pendências do SGI, uma por funcionário. Resolvido exige print; Ainda não exige motivo e previsão. */
+const pfull=v=>!!v&&(v.s==="ok"?evs(v).length>0:v.s==="no"&&String(v.o||"").trim().length>=5&&isD(v.d));
+const semanasAberta=(em,w)=>isD(em)?Math.max(0,Math.floor(Math.round((dt(w)-dt(em))/864e5)/7)):0;
+/* ctx: w, list, get(id), save(id,mudança), add(blob,id), url(x), drop(x), after() */
+function pendUI(root,c){
+  const rs=[],busy={};root.replaceChildren();
+  for(const p of c.list){
+    const r=el("div","it"),o=el("div","op"),e=el("div","evi"),st=el("p"),th=el("div","ths"),n=el("input"),d=el("input"),dl=el("label","mut","Previsão para resolver"),h=semanasAberta(p.em,c.w);
+    r.dataset.p=p.id;n.maxLength=300;n.placeholder="Por que ainda não foi resolvido?";n.setAttribute("aria-label","Motivo: "+p.n);d.type="date";d.min=c.w;d.setAttribute("aria-label","Previsão: "+p.n);dl.append(d);
+    for(const[s,l]of[["ok","Resolvido"],["no","Ainda não"]]){const b=btn(l,()=>{c.save(p.id,v=>({s:v.s===s?"":s}));paint()},"",l+": "+p.n);b.dataset.s=s;o.append(b)}
+    n.oninput=()=>{c.save(p.id,()=>({o:n.value.trim()}));paint()};d.onchange=()=>{c.save(p.id,()=>({d:d.value}));paint()};
+    const pk=picker(p.n,async fs=>{busy[p.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,p.id);c.save(p.id,v=>({ev:[...evs(v),x]}))});busy[p.id]=0;paint()});
+    e.append(st,th,pk,n,dl);
+    r.append(kids(el("div"),el("b","",p.n+(p.e?" ("+p.e+")":"")),el("span","mut",p.f),...(h?[el("p","late","Em aberto há "+h+(h===1?" semana":" semanas"))]:[])),o,e);root.append(r);rs.push([p,r,e,st,th,n,d,dl,pk]);
+  }
+  function paint(){for(const[p,r,e,st,th,n,d,dl,pk]of rs){const v=c.get(p.id),ok=v.s==="ok",good=pfull(v);
+    for(const b of r.querySelectorAll(".op button"))b.setAttribute("aria-pressed",b.dataset.s===v.s);
+    e.hidden=!v.s;th.hidden=pk.hidden=!ok;n.hidden=dl.hidden=ok;
+    if(n!==document.activeElement)n.value=v.o||"";if(d!==document.activeElement)d.value=v.d||"";
+    st.className="st "+(busy[p.id]?"":good?"good":"late");
+    st.textContent=busy[p.id]?"Preparando…":good?(ok?"Print anexado":"Motivo e previsão informados"):ok?"Obrigatório: anexe o print do SGI já atualizado":"Obrigatório: escreva o motivo e a previsão";
+    thumbs(th,evs(v),c.url,x=>{c.save(p.id,z=>({ev:evs(z).filter(y=>y.id!==x.id)}));paint();toast("Print removido.",()=>{c.save(p.id,z=>({ev:[...evs(z),x]}));paint()},()=>c.drop(x))})}
+    c.after&&c.after()}
+  paint();return paint;
+}
+/* Formato do arquivo de checklist que vai por WhatsApp. Usado pelo app (gerar) e pelo formulário (ler). */
+const arquivo = {
+  /* d: {pid, nome, w, its, pend, comb}; link: endereço do formulário em branco */
+  gerar(d, link) {
+    const esc = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+    const br = d.w.split("-").reverse().join("/");
+    const dados = JSON.stringify({ fmt: "cobranca-checklist", v: 1, ...d }).replace(/</g, "\\u003c");
+    return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Checklist ' + esc(d.nome) + '</title>'
+      + '<meta name="viewport" content="width=device-width,initial-scale=1"><style>'
+      + 'body{margin:0;font:17px/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#10202f}header{background:#0057a8;color:#fff;padding:22px 16px}'
+      + 'h1,p{margin:0}h1{font-size:28px;line-height:1.1}main{padding:20px 16px}li{margin-bottom:14px}a{color:#0057a8;font-weight:700;overflow-wrap:anywhere}</style></head><body>'
+      + '<header><h1>Checklist de ' + esc(d.nome) + '</h1><p>Segunda, ' + br + '</p></header><main><ol>'
+      + '<li><b>Salve este arquivo no celular.</b> No iPhone, toque no botão de compartilhar (quadrado com seta para cima) e em Salvar em Arquivos.</li>'
+      + '<li><b>Abra o link:</b><br><a href="' + esc(link) + '">' + esc(link) + '</a></li>'
+      + '<li><b>Toque em Escolher checklist</b> e selecione este arquivo.</li></ol></main>'
+      + '<script type="application/json" id="checklist">' + dados + '</' + 'script></body></html>';
+  },
+  /* devolve os dados do checklist ou lança erro com a mensagem para a pessoa */
+  ler(texto) {
+    const erro = m => { throw new Error(m) };
+    const m = /<script type="application\/json" id="checklist">([\s\S]*?)<\/script>/.exec(texto);
+    let d;
+    try { d = JSON.parse(m ? m[1] : texto) } catch { erro("Este arquivo não é um checklist, ou chegou incompleto. Peça para enviar de novo.") }
+    if (d && d.fmt === "cobranca-resposta") erro("Este é o arquivo de resposta. Escolha o arquivo que começa com Checklist.");
+    const txt = x => typeof x === "string" && x.trim() !== "", dia = x => /^\d{4}-\d\d-\d\d$/.test(x || "");
+    const ok = d && d.fmt === "cobranca-checklist" && d.v === 1 && txt(d.pid) && txt(d.nome) && dia(d.w)
+      && Array.isArray(d.its) && d.its.length && d.its.every(i => i && txt(i.id) && txt(i.t) && Number.isInteger(i.m) && i.m >= 1)
+      && Array.isArray(d.pend) && d.pend.every(p => p && txt(p.id) && txt(p.n))
+      && Array.isArray(d.comb) && d.comb.every(c => c && txt(c.id) && txt(c.t));
+    return ok ? d : erro("Este arquivo não é um checklist, ou chegou incompleto. Peça para enviar de novo.");
+  }
+};
+if (typeof module !== "undefined") module.exports = arquivo;
+{
+/* Guardado neste celular: "indice" (lista), "c:"+chave (checklist), "s:"+chave (respostas), "f:"+id (foto ou PDF) */
+let store=null,D=null,S=null,KEY="",ready=null,fila=Promise.resolve();
+const blobs=new Map(),urls=new Map(),SEM="Preencha e envie sem fechar esta página: este celular não está guardando rascunho.";
+const grava=f=>{fila=fila.then(()=>store&&f(store)).catch(()=>note(SEM));return fila};
+const chave=d=>d.pid+"_"+d.w;
+const indice=async()=>(store&&await store.get("indice"))||[];
+const refs=s=>[...Object.values(s.R),...Object.values(s.P)].flatMap(evs);
+const limpo=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{...v,ev:evs(v).map(({id,t})=>({id,t}))}]));
+
+function keep(){
+  ready=null;$("fim").hidden=true;
+  const k=KEY,s={R:limpo(S.R),P:limpo(S.P),C:{...S.C}};grava(st=>st.set("s:"+k,s));
+}
+const url=async x=>{if(!urls.has(x.id)){const b=blobs.get(x.id);if(!b)throw 0;urls.set(x.id,URL.createObjectURL(b))}return urls.get(x.id)};
+async function mk(b){
+  const buf=await b.arrayBuffer(),x={id:rid(),t:b.type==="application/pdf"?"pdf":"img"};
+  blobs.set(x.id,new Blob([buf],{type:b.type}));grava(st=>st.set("f:"+x.id,{type:b.type,buf}));return x;
+}
+const drop=x=>{blobs.delete(x.id);grava(st=>st.del("f:"+x.id))};
+
+async function apagar(k){
+  const s=await store.get("s:"+k);if(s)for(const x of refs(s))await store.del("f:"+x.id);
+  await store.del("s:"+k);await store.del("c:"+k);await store.set("indice",(await indice()).filter(i=>i.k!==k));
+}
+
+/* abre um checklist, aproveitando o que já foi preenchido na mesma semana */
+async function abrir(d){
+  D=d;KEY=chave(d);S={R:{},P:{},C:{}};
+  if(store)try{
+    const s=await store.get("s:"+KEY);if(s)S={R:s.R||{},P:s.P||{},C:s.C||{}};
+    for(const x of refs(S))if(!blobs.has(x.id)){const f=await store.get("f:"+x.id);if(f)blobs.set(x.id,new Blob([f.buf],{type:f.type}))}
+    for(const o of [S.R,S.P])for(const v of Object.values(o))v.ev=evs(v).filter(x=>blobs.has(x.id));
+        await store.set("c:"+KEY,d);
+    await store.set("indice",[{k:KEY,nome:d.nome,w:d.w,em:Date.now()},...(await indice()).filter(i=>i.k!==KEY)]);
+  }catch{note(SEM)}
+  tela();
+}
+
+function after(){
+  const t=tally(D.its,S.R),x=t.n-t.na||1,pf=D.pend.filter(p=>!pfull(S.P[p.id])).length;
+  $("psub").textContent=(pf?pf+" de "+D.pend.length+" para responder.":"Todas respondidas.")+(isD(D.sgi)?" Lista tirada do SGI em "+brY(D.sgi)+".":"");
+  $("b1").style.width=100*t.ok/x+"%";$("b2").style.width=100*t.no/x+"%";$("score").textContent=score(t);
+  $("sinfo").textContent=(t.f||pf)?"Falta responder: "+[...(t.f?[t.f+(t.f===1?" item":" itens")]:[]),...(pf?[pf+(pf===1?" pendência":" pendências")+" do SGI"]:[])].join(" e ")+".":"Tudo respondido. Gere o arquivo de resposta e envie pelo WhatsApp.";
+}
+function tela(){
+  $("home").hidden=true;$("tela").hidden=false;$("nome").textContent="Checklist de "+D.nome;$("dia").textContent="Segunda, "+brY(D.w);
+  ready=null;$("fim").hidden=true;
+  checkUI($("list"),{w:D.w,its:D.its,get:i=>S.R[i]||{},save:(i,f)=>{const v=S.R[i]||{};S.R[i]={...v,...f(v)};keep()},add:mk,url,drop,after});
+  pendUI($("pend"),{w:D.w,list:D.pend,get:i=>S.P[i]||{},save:(i,f)=>{const v=S.P[i]||{};S.P[i]={...v,...f(v)};keep()},add:mk,url,drop,after});
+  const cb=()=>$("comb").replaceChildren(...D.comb.map(c=>{const on=!!S.C[c.id],r=el("div","row"+(on?" done":""));
+    r.append(kids(el("div"),el("b","",c.t),el("span","mut","Prazo "+br(c.d))),btn(on?"Reabrir":"Concluir",()=>{S.C[c.id]=!on;keep();cb()},"",(on?"Reabrir: ":"Concluir: ")+c.t));return r}));cb();
+  $("sc").hidden=!D.comb.length;$("sp").hidden=!D.pend.length;scrollTo(0,0);
+}
+async function home(){
+  D=null;$("tela").hidden=true;$("home").hidden=false;
+  let l=[];try{await fila;l=await indice()}catch{}
+  $("ant").hidden=!l.length;
+  $("lista").replaceChildren(...l.map(i=>{const r=el("div","row");
+    r.append(kids(el("div"),el("b","",i.nome),el("span","mut","Segunda, "+brY(i.w))),kids(el("div","bts"),
+      btn("Continuar",async()=>{const d=await store.get("c:"+i.k);if(d){note("");await abrir(d)}},"pri","Continuar: "+i.nome+", "+br(i.w)),
+      btn("Apagar",async()=>{if(confirm("Apagar deste celular o checklist de "+i.nome+", "+br(i.w)+", com as fotos? Se ainda não enviou a resposta, ela será perdida.")){await apagar(i.k);home()}},"","Apagar: "+i.nome+", "+br(i.w))));
+    return r}));
+  scrollTo(0,0);
+}
+
+/* resposta */
+const b64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(",")[1]);f.onerror=j;f.readAsDataURL(b)});
+const pack=async l=>{const a=[];for(const x of l){const b=blobs.get(x.id);a.push({type:b.type,b64:await b64(b)})}return a};
+async function build(){
+  const R={},P={};
+  for(const i of D.its){const v=S.R[i.id];R[i.id]={s:v.s,o:v.o||"",ev:await pack(evs(v))}}
+  for(const p of D.pend){const v=S.P[p.id];P[p.id]=v.s==="ok"?{s:"ok",ok:today(),ev:await pack(evs(v))}:{s:"no",o:v.o,d:v.d,ev:[]}}
+  const C=D.comb.filter(c=>S.C[c.id]).map(c=>c.id),arq=D.nome.normalize("NFD").replace(/[^A-Za-z0-9 ]/g,"").trim()||"pessoa";
+  return new File([JSON.stringify({fmt:"cobranca-resposta",v:2,pid:D.pid,w:D.w,em:new Date().toISOString(),ids:D.its.map(i=>i.id),pend:D.pend.map(p=>p.id),R,P,C})],"Resposta "+arq+" "+D.w+".txt",{type:"text/plain"});
+}
+const baixar=f=>{const a=el("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+$("send").onclick=async()=>{
+  const mi=D.its.find(i=>!full(S.R[i.id],i.m)),mp=!mi&&D.pend.find(p=>!pfull(S.P[p.id]));
+  if(mi||mp){$("sinfo").textContent="Ainda falta: "+(mi?mi.t:mp.n)+".";document.querySelector(mi?'[data-i="'+CSS.escape(mi.id)+'"]':'[data-p="'+CSS.escape(mp.id)+'"]').scrollIntoView({block:"center"});return}
+  $("send").disabled=true;
+  try{const f=await build();ready=f;
+    let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch{}
+    $("share").hidden=!can;$("arq").textContent=f.name;$("tam").textContent=f.size<1e6?Math.ceil(f.size/1e3)+" KB":(f.size/1e6).toFixed(1).replace(".",",")+" MB";
+    $("como").textContent=can?"Toque em Enviar pelo WhatsApp e escolha a conversa.":"Toque em Salvar no celular. Depois, no WhatsApp, toque em anexar, escolha Documento e selecione este arquivo.";
+    $("fim").hidden=false;$("fim").scrollIntoView({block:"nearest"});
+  }catch{$("sinfo").textContent="Não consegui gerar o arquivo. Tente de novo."}
+  $("send").disabled=false;
+};
+$("share").onclick=()=>ready&&navigator.share({files:[ready]}).catch(e=>{if(e.name!=="AbortError"){$("share").hidden=true;$("como").textContent="Este celular não deixou enviar direto. Toque em Salvar no celular e anexe o arquivo no WhatsApp, como Documento."}});
+$("again").onclick=()=>ready&&baixar(ready);
+$("voltar").onclick=()=>{note("");home()};
+$("pick").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;note("");
+  try{if(f.size>5e6)throw new Error("Este arquivo não é um checklist. O nome dele começa com Checklist.");
+    const d=arquivo.ler(await f.text());e.target.value="";await inicio;await abrir(d)}
+  catch(x){e.target.value="";note(x.message||"Não consegui abrir o arquivo. Tente de novo.")}
+};
+
+/* quem escolhe o arquivo antes de isto terminar espera, para a tela inicial não apagar o checklist */
+const inicio=(async()=>{
+  try{store=await Promise.race([idb("cobranca-formulario"),new Promise((_,j)=>setTimeout(j,3000))]);await store.set("teste",1);
+    navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
+    for(const i of await indice())if(Date.now()-i.em>60*864e5)await apagar(i.k)}
+  catch{store=null;note(SEM)}
+  await home();
+  if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
