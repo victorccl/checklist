@@ -33,7 +33,7 @@ header{background:var(--graf);color:#fff;border-bottom:4px solid var(--cor);padd
 .op{display:flex;gap:6px}.op button{background:var(--bg);white-space:nowrap}
 .op [aria-pressed=true]{color:#fff;font-weight:600;background:var(--mut)}.op [aria-pressed=true][data-s=ok]{background:var(--ok)}.op [aria-pressed=true][data-s=no]{background:var(--no)}.op [aria-pressed=true][data-s=mk]{background:#8a5a00}
 .evi{grid-column:1/-1;display:grid;gap:10px;background:var(--soft);border-radius:8px;padding:12px}.alt .evi{background:#fff}
-.st{font-weight:600}.good{color:var(--ok)}.late{color:var(--no);font-weight:600}
+.dica{font-weight:600;font-size:15px}.st{font-weight:600}.good{color:var(--ok)}.late{color:var(--no);font-weight:600}
 .ths{display:flex;flex-wrap:wrap;gap:10px}.ths:empty{display:none}.th{position:relative;width:92px;height:92px}
 .th>:first-child{display:grid;place-items:center;width:100%;height:100%;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;font-weight:600}
 .th img{width:100%;height:100%;object-fit:cover}.th .rm{position:absolute;top:-8px;right:-8px;width:44px;height:44px;border:0;background:radial-gradient(circle,#2b2a27 0 13px,transparent 14px);color:#fff;font-size:20px;line-height:1;padding:0}
@@ -97,8 +97,13 @@ let tE,tt,tEnd;function toast(t,undo,end){clearTimeout(tt);tEnd&&tEnd();tE&&tE.r
 const lastMon=w=>add(w,7).slice(0,7)!==w.slice(0,7);
 const itemsOf=(list,w)=>[...list.filter(i=>i.f!=="m"),...(lastMon(w)?list.filter(i=>i.f==="m").map(i=>({...i,g:"Fechamento do mês"})):[])];
 const evs=v=>Array.isArray(v&&v.ev)?v.ev:[];
-const full=(v,m)=>!!v&&(v.s==="ok"?evs(v).length>=m:(v.s==="no"||v.s==="na")&&String(v.o||"").trim().length>=5);
-function tally(its,R){let ok=0,no=0,na=0,half=0;for(const i of its){const v=(R||{})[i.id];if(!v||!v.s)continue;if(!full(v,i.m)){half++;continue}v.s==="ok"?ok++:v.s==="no"?no++:na++}return{ok,no,na,half,n:its.length,f:its.length-ok-no-na}}
+/* regras especiais de um item, todas opcionais:
+   na: nome da terceira opção no lugar de N/A; com ela, a opção pede foto em vez de justificativa
+   q: descrição obrigatória junto da foto, com pelo menos dois números (JSimões e terceirizados)
+   x: observação livre; se a pessoa escrever, pede uma foto a mais */
+const comFoto=(v,i)=>v.s==="ok"||(v.s==="na"&&!!i.na),nFotos=(v,i)=>i.m+(i.x&&v.s==="ok"&&String(v.o||"").trim()?1:0),descrito=(v,i)=>!i.q||(String(v.o||"").match(/\d+/g)||[]).length>=2;
+const full=(v,i)=>!!v&&(comFoto(v,i)?evs(v).length>=nFotos(v,i)&&descrito(v,i):(v.s==="no"||v.s==="na")&&String(v.o||"").trim().length>=5);
+function tally(its,R){let ok=0,no=0,na=0,half=0;for(const i of its){const v=(R||{})[i.id];if(!v||!v.s)continue;if(!full(v,i)){half++;continue}v.s==="ok"?ok++:v.s==="no"?no++:na++}return{ok,no,na,half,n:its.length,f:its.length-ok-no-na}}
 const score=t=>t.f===t.n&&!t.half?t.n+" itens para responder":t.ok+(t.ok===1?" feito, ":" feitos, ")+t.no+(t.no===1?" não feito":" não feitos")+(t.f?", "+(t.f===1?"falta 1":"faltam "+t.f)+(t.half?" ("+t.half+" sem evidência)":""):". Checklist completo.");
 const TYPES={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf"};
 async function shrink(f){
@@ -123,24 +128,24 @@ function checkUI(root,c){
   const per=br(add(c.w,-7))+" a "+br(add(c.w,-1)),busy={};let g="";const rs=[];root.replaceChildren();
   for(const i of c.its){
     if(i.g!==g){g=i.g;root.append(el("h3","g",g))}
-    const r=el("div","it");r.dataset.i=i.id;const o=el("div","op"),e=el("div","evi"),st=el("p"),th=el("div","ths"),n=el("input");n.id="obs-"+i.id;n.maxLength=300;n.setAttribute("aria-label","Observação: "+i.t);
-    for(const[s,l]of[["ok","Feito"],["no","Não feito"],["na","N/A"]]){const b=btn(l,()=>{c.save(i.id,v=>({s:v.s===s?"":s}));paint()});b.dataset.s=s;o.append(b)}
+    const r=el("div","it");r.dataset.i=i.id;const o=el("div","op"),e=el("div","evi"),st=el("p"),th=el("div","ths"),dica=el("p","dica"),n=el("input");n.id="obs-"+i.id;n.maxLength=300;n.setAttribute("aria-label","Observação: "+i.t);
+    for(const[s,l]of[["ok","Feito"],["no","Não feito"],["na",i.na||"N/A"]]){const b=btn(l,()=>{c.save(i.id,v=>{const z=v.s===s?"":s;/* a justificativa não pode virar descrição da foto, nem o contrário */return{s:z,...((i.q||i.x)&&z&&v.s&&comFoto(v,i)!==comFoto({s:z},i)?{o:""}:{})}});paint()});b.dataset.s=s;o.append(b)}
     /* pinta a cada letra: se a tela mudasse só ao sair do campo, o próximo toque se perderia */n.oninput=()=>{c.save(i.id,()=>({o:n.value.trim()}));paint()};
-    const pk=picker(i.t,async fs=>{busy[i.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,i.id);c.save(i.id,v=>({ev:[...evs(v),x]}))});busy[i.id]=0;paint()},i.c&&!c.livre);e.append(st,th,pk,n);
-    r.append(kids(el("div"),el("b","",i.t),el("span","mut",String(i.h||"").replace("{s}",per)),...(i.sgi?[el("p","sgi",i.sgi)]:[])),o,e);root.append(r);rs.push([i,r,e,st,th,n,pk]);
+    const pk=picker(i.t,async fs=>{busy[i.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,i.id);c.save(i.id,v=>({ev:[...evs(v),x]}))});busy[i.id]=0;paint()},i.c&&!c.livre);e.append(st,th,pk,dica,n);
+    r.append(kids(el("div"),el("b","",i.t),el("span","mut",String(i.h||"").replace("{s}",per)),...(i.sgi?[el("p","sgi",i.sgi)]:[])),o,e);root.append(r);rs.push([i,r,e,st,th,n,pk,dica]);
   }
-  function paint(){for(const[i,r,e,st,th,n,pk]of rs){const v=c.get(i.id),k=evs(v).length,m=v.s==="ok"?i.m:1,good=full(v,i.m);
+  function paint(){for(const[i,r,e,st,th,n,pk,dica]of rs){const v=c.get(i.id),k=evs(v).length,foto=comFoto(v,i),m=nFotos(v,i),good=full(v,i),dc=foto?i.q||(v.s==="ok"&&i.x)||"":"";
     for(const b of r.querySelectorAll(".op button"))b.setAttribute("aria-pressed",b.dataset.s===v.s);
-    e.hidden=!v.s;th.hidden=pk.hidden=v.s!=="ok";if(n!==document.activeElement)n.value=v.o||"";
-    n.placeholder=v.s==="no"?"Justificativa: por que não foi feito e o que vai ser feito?":v.s==="na"?"Justificativa: por que não se aplica nesta semana?":"Observação, se precisar";
+    e.hidden=!v.s;th.hidden=pk.hidden=!foto;dica.textContent=dc;dica.hidden=!dc;if(n!==document.activeElement)n.value=v.o||"";
+    n.placeholder=v.s==="no"?"Justificativa: por que não foi feito e o que vai ser feito?":!foto?"Justificativa: por que não se aplica nesta semana?":i.q?"Exemplo: JSimões 10, Empresa A 4":i.x?"Outra inspeção, se teve":"Observação, se precisar";
     st.className="st "+(busy[i.id]?"":good?"good":"late");
-    st.textContent=busy[i.id]?"Preparando…":good?(v.s==="ok"?k+(k===1?" anexo":" anexos"):"Justificado"):v.s==="ok"?"Obrigatório: "+(m-k===1?"falta 1 foto":"faltam "+(m-k)+" fotos"):"Obrigatório: escreva a justificativa";
+    st.textContent=busy[i.id]?"Preparando…":good?(foto?k+(k===1?" anexo":" anexos"):"Justificado"):foto?"Obrigatório: "+[...(m>k?[m>i.m&&k>=i.m?"falta a foto do que você descreveu":m-k===1?"falta 1 foto":"faltam "+(m-k)+" fotos"]:[]),...(descrito(v,i)?[]:["escreva os números"])].join(" e "):"Obrigatório: escreva a justificativa";
     thumbs(th,evs(v),c.url,x=>{c.save(i.id,z=>({ev:evs(z).filter(y=>y.id!==x.id)}));paint();toast("Anexo removido.",()=>{c.save(i.id,z=>({ev:[...evs(z),x]}));paint()},()=>c.drop(x))})}
     c.after&&c.after()}
   paint();return paint;
 }
 const idb=(name)=>new Promise((r,j)=>{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onerror=()=>j(q.error);q.onsuccess=()=>{const d=q.result,t=(m,f)=>new Promise((a,b)=>{const x=d.transaction("kv",m),o=f(x.objectStore("kv"));x.oncomplete=()=>a(o.result);x.onerror=x.onabort=()=>b(x.error)});r({get:k=>t("readonly",s=>s.get(k)),set:(k,v)=>t("readwrite",s=>s.put(v,k)),del:k=>t("readwrite",s=>s.delete(k))})}});
-if(typeof module!=="undefined")module.exports={full,itemsOf,tally,score,lastMon,isD,dt,add,iso,today,br,brY,hm,TYPES};
+if(typeof module!=="undefined")module.exports={full,comFoto,itemsOf,tally,score,lastMon,isD,dt,add,iso,today,br,brY,hm,TYPES};
 /* Pendências do SGI, uma por funcionário. Resolvido exige print; Exame marcado exige o dia e o comprovante; Ainda não exige motivo e previsão.
    p.mk {d,w}: exame já marcado em semana anterior. Continua marcado, sem pedir outro comprovante, até a pessoa mudar a resposta ou o dia. */
 const ehExame=p=>/\b(aso|exames?)\b/i.test(p.f||"");
@@ -192,7 +197,7 @@ const arquivo = {
   /* link com o checklist depois do "#", parte que o navegador não envia ao site. Compactado, não secreto: quem tem o link lê.
      Só letras, números e "-", para o WhatsApp não cortar nem formatar: "+" vira "-a" e "/" vira "-b" */
   linkar(d, link) {
-    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || "", i.c ? 1 : 0]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em, ...(p.mk ? [p.mk.d, p.mk.w] : [])]), d.comb.map(c => [c.id, c.t, c.d]), ...(d.cx ? [[d.cx.p, d.cx.l, d.cx.s]] : [])];
+    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || "", i.c ? 1 : 0, ...(i.na || i.q || i.x ? [i.na || "", i.q || "", i.x || ""] : [])]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em, ...(p.mk ? [p.mk.d, p.mk.w] : [])]), d.comb.map(c => [c.id, c.t, c.d]), ...(d.cx ? [[d.cx.p, d.cx.l, d.cx.s]] : [])];
     return link + "#1" + require("zlib").deflateRawSync(Buffer.from(JSON.stringify(c)), { level: 9 }).toString("base64").replace(/=+$/, "").replace(/\+/g, "-a").replace(/\//g, "-b");
   },
   async deLink(h) {
@@ -203,7 +208,7 @@ const arquivo = {
     try {
       const b = Uint8Array.from(atob(m[1].replace(/-a/g, "+").replace(/-b/g, "/")), x => x.charCodeAt(0));
       c = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
-      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi, c]) => ({ id, g, t, h, m, f, ...(c ? { c } : {}), ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em, md, mw]) => ({ id, n, e, f, em, ...(md ? { mk: { d: md, w: mw } } : {}) })), comb: c[6].map(([id, t, d]) => ({ id, t, d })), ...(c[7] ? { cx: { p: c[7][0], l: c[7][1], s: c[7][2] } } : {}) };
+      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi, c, na, q, x]) => ({ id, g, t, h, m, f, ...(c ? { c } : {}), ...(na ? { na } : {}), ...(q ? { q } : {}), ...(x ? { x } : {}), ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em, md, mw]) => ({ id, n, e, f, em, ...(md ? { mk: { d: md, w: mw } } : {}) })), comb: c[6].map(([id, t, d]) => ({ id, t, d })), ...(c[7] ? { cx: { p: c[7][0], l: c[7][1], s: c[7][2] } } : {}) };
     } catch { throw new Error(cortado) }
     return arquivo.ler(JSON.stringify(d));
   },
@@ -323,7 +328,7 @@ const b64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(
 const pack=async l=>{const a=[];for(const x of l){const b=blobs.get(x.id);a.push({type:b.type,b64:await b64(b)})}return a};
 async function build(){
   const R={},P={};
-  for(const i of D.its){const v=S.R[i.id];R[i.id]={s:v.s,o:v.o||"",ev:v.s==="ok"?await pack(evs(v)):[]}}
+  for(const i of D.its){const v=S.R[i.id];R[i.id]={s:v.s,o:v.o||"",ev:comFoto(v,i)?await pack(evs(v)):[]}}
   for(const p of D.pend){const v=pval(S.P[p.id],p);P[p.id]=v.s==="ok"?{s:"ok",ok:today(),ev:await pack(evs(v))}:v.s==="mk"?{s:"mk",d:v.d,ev:await pack(evs(v))}:{s:"no",o:v.o,d:v.d,ev:[]}}
   const C=D.comb.filter(c=>S.C[c.id]).map(c=>c.id),arq=D.nome.normalize("NFD").replace(/[^A-Za-z0-9 ]/g,"").trim()||"pessoa";
   return new File([JSON.stringify({fmt:"cobranca-resposta",v:2,pid:D.pid,w:D.w,em:new Date().toISOString(),ids:D.its.map(i=>i.id),pend:D.pend.map(p=>p.id),R,P,C})],"Resposta "+arq+" "+D.w+".txt",{type:"text/plain"});
@@ -337,7 +342,7 @@ async function enviar(f){
       catch(e){if(v===3)throw e;await new Promise(r=>setTimeout(r,1500*v))}}
 }
 $("send").onclick=async()=>{
-  const mi=D.its.find(i=>!full(S.R[i.id],i.m)),mp=!mi&&D.pend.find(p=>!pfull(pval(S.P[p.id],p),p));
+  const mi=D.its.find(i=>!full(S.R[i.id],i)),mp=!mi&&D.pend.find(p=>!pfull(pval(S.P[p.id],p),p));
   if(mi||mp){$("sinfo").textContent="Ainda falta: "+(mi?mi.t:mp.n)+".";document.querySelector(mi?'[data-i="'+CSS.escape(mi.id)+'"]':'[data-p="'+CSS.escape(mp.id)+'"]').scrollIntoView({block:"center"});return}
   $("send").disabled=true;
   try{const f=await build();ready=f;let falhou=false;
