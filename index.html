@@ -152,10 +152,13 @@ const ehExame=p=>/\b(aso|exames?)\b/i.test(p.f||"");
 const pval=(v,p)=>v&&v.s!==undefined?v:p.mk?{...v,s:"mk",d:p.mk.d}:v||{};
 const pfull=(v,p)=>!!v&&(v.s==="ok"?evs(v).length>0:v.s==="mk"?isD(v.d)&&(evs(v).length>0||!!(p&&p.mk&&p.mk.d===v.d)):v.s==="no"&&String(v.o||"").trim().length>=5&&isD(v.d));
 const semanasAberta=(em,w)=>isD(em)?Math.max(0,Math.floor(Math.round((dt(w)-dt(em))/864e5)/7)):0;
-/* ctx: w, list, get(id), save(id,mudança), add(blob,id), url(x), drop(x), after(), livre */
+/* ctx: grupos (opcional): títulos das partes, mostradas sempre, mesmo vazias; w, list, get(id), save(id,mudança), add(blob,id), url(x), drop(x), after(), livre */
 function pendUI(root,c){
   const rs=[],busy={};root.replaceChildren();
-  for(const p of c.list){
+  const gs=c.grupos&&c.grupos.length?c.grupos:null,noG=g=>c.list.filter(p=>(gs.includes(p.g)?p.g:gs[0])===g);
+  for(const[g,l]of gs?gs.map(g=>[g,noG(g)]):[["",c.list]]){
+  if(gs)root.append(el("h3","g",g),l.length?el("p","mut",l.length+(l.length===1?" pessoa":" pessoas")):el("p","good","Sem pendências nesta categoria."));
+  for(const p of l){
     const r=el("div","it"),o=el("div","op"),e=el("div","evi"),st=el("p"),th=el("div","ths"),n=el("input"),d=el("input"),dl=el("label","mut"),dt1=el("span"),h=semanasAberta(p.em,c.w),cur=()=>pval(c.get(p.id),p);
     r.dataset.p=p.id;n.maxLength=300;n.placeholder="Justificativa: por que ainda não foi resolvido?";n.setAttribute("aria-label","Justificativa: "+p.n);d.type="date";d.setAttribute("aria-label","Data: "+p.n);dl.append(dt1,d);
     /* cada resposta pede um anexo diferente: ao trocar, o anexo da anterior sai, para o comprovante não valer como print de resolvido */
@@ -166,7 +169,7 @@ function pendUI(root,c){
     const pk=picker(p.n,async fs=>{busy[p.id]=1;paint();await take(fs,async b=>{const x=await c.add(b,p.id);c.save(p.id,v=>({...base(),ev:[...evs(v),x]}))});busy[p.id]=0;paint()});
     e.append(st,th,pk,n,dl);
     r.append(kids(el("div"),el("b","",p.n+(p.e?" ("+p.e+")":"")),el("span","mut",p.f),...(h?[el("p","late","Em aberto há "+h+(h===1?" semana":" semanas"))]:[]),...(p.mk?[el("p","sgi","Exame marcado para "+br(p.mk.d)+(p.mk.d<c.w?". Se já foi feito, marque Resolvido":", informado na semana de "+br(p.mk.w)))]:[])),o,e);root.append(r);rs.push([p,r,e,st,th,n,d,dl,dt1,pk]);
-  }
+  }}
   function paint(){for(const[p,r,e,st,th,n,d,dl,dt1,pk]of rs){const v=pval(c.get(p.id),p),s=v.s,good=pfull(v,p),k=evs(v).length;
     for(const b of r.querySelectorAll(".op button"))b.setAttribute("aria-pressed",b.dataset.s===s);
     e.hidden=!s;th.hidden=pk.hidden=s==="no";n.hidden=s!=="no";dl.hidden=s==="ok";dt1.textContent=s==="mk"?"Dia do exame":"Previsão para resolver";d.min=s==="mk"?"":c.w;
@@ -179,7 +182,7 @@ function pendUI(root,c){
 }
 /* Formato do checklist que vai por WhatsApp, em link ou em arquivo. Usado pelo app (gerar, linkar) e pelo formulário (ler, deLink). */
 const arquivo = {
-  /* d: {pid, nome, w, its, pend, comb, cx}; cx (só no link): chave para trancar a resposta, lugar na caixa de entrada e selo; link: endereço do formulário em branco */
+  /* d: {pid, nome, w, its, pend, comb, grupos, cx}; grupos (opcional): títulos das partes das pendências; cx (só no link): chave para trancar a resposta, lugar na caixa de entrada e selo; link: endereço do formulário em branco */
   gerar(d, link) {
     const esc = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
     const br = d.w.split("-").reverse().join("/");
@@ -197,7 +200,7 @@ const arquivo = {
   /* link com o checklist depois do "#", parte que o navegador não envia ao site. Compactado, não secreto: quem tem o link lê.
      Só letras, números e "-", para o WhatsApp não cortar nem formatar: "+" vira "-a" e "/" vira "-b" */
   linkar(d, link) {
-    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || "", i.c ? 1 : 0, ...(i.na || i.q || i.x ? [i.na || "", i.q || "", i.x || ""] : [])]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em, ...(p.mk ? [p.mk.d, p.mk.w] : [])]), d.comb.map(c => [c.id, c.t, c.d]), ...(d.cx ? [[d.cx.p, d.cx.l, d.cx.s]] : [])];
+    const c = [d.pid, d.nome, d.w, d.sgi || "", d.its.map(i => [i.id, i.g, i.t, i.h, i.m, i.f, i.sgi || "", i.c ? 1 : 0, ...(i.na || i.q || i.x ? [i.na || "", i.q || "", i.x || ""] : [])]), d.pend.map(p => [p.id, p.n, p.e, p.f, p.em, ...(p.mk ? [p.mk.d, p.mk.w] : d.grupos ? ["", ""] : []), ...(d.grupos ? [Math.max(0, d.grupos.indexOf(p.g))] : [])]), d.comb.map(c => [c.id, c.t, c.d]), ...(d.cx ? [[d.cx.p, d.cx.l, d.cx.s]] : d.grupos ? [0] : []), ...(d.grupos ? [d.grupos] : [])];
     return link + "#1" + require("zlib").deflateRawSync(Buffer.from(JSON.stringify(c)), { level: 9 }).toString("base64").replace(/=+$/, "").replace(/\+/g, "-a").replace(/\//g, "-b");
   },
   async deLink(h) {
@@ -208,7 +211,7 @@ const arquivo = {
     try {
       const b = Uint8Array.from(atob(m[1].replace(/-a/g, "+").replace(/-b/g, "/")), x => x.charCodeAt(0));
       c = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
-      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi, c, na, q, x]) => ({ id, g, t, h, m, f, ...(c ? { c } : {}), ...(na ? { na } : {}), ...(q ? { q } : {}), ...(x ? { x } : {}), ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em, md, mw]) => ({ id, n, e, f, em, ...(md ? { mk: { d: md, w: mw } } : {}) })), comb: c[6].map(([id, t, d]) => ({ id, t, d })), ...(c[7] ? { cx: { p: c[7][0], l: c[7][1], s: c[7][2] } } : {}) };
+      d = { fmt: "cobranca-checklist", v: 1, pid: c[0], nome: c[1], w: c[2], sgi: c[3], its: c[4].map(([id, g, t, h, m, f, sgi, c, na, q, x]) => ({ id, g, t, h, m, f, ...(c ? { c } : {}), ...(na ? { na } : {}), ...(q ? { q } : {}), ...(x ? { x } : {}), ...(sgi ? { sgi } : {}) })), pend: c[5].map(([id, n, e, f, em, md, mw, g]) => ({ id, n, e, f, em, ...(c[8] ? { g: c[8][g] } : {}), ...(md ? { mk: { d: md, w: mw } } : {}) })), comb: c[6].map(([id, t, d]) => ({ id, t, d })), ...(c[7] ? { cx: { p: c[7][0], l: c[7][1], s: c[7][2] } } : {}), ...(c[8] ? { grupos: c[8] } : {}) };
     } catch { throw new Error(cortado) }
     return arquivo.ler(JSON.stringify(d));
   },
@@ -224,6 +227,7 @@ const arquivo = {
       && Array.isArray(d.its) && d.its.length && d.its.every(i => i && txt(i.id) && txt(i.t) && Number.isInteger(i.m) && i.m >= 1)
       && Array.isArray(d.pend) && d.pend.every(p => p && txt(p.id) && txt(p.n) && (!p.mk || (dia(p.mk.d) && dia(p.mk.w))))
       && Array.isArray(d.comb) && d.comb.every(c => c && txt(c.id) && txt(c.t))
+      && (!d.grupos || (Array.isArray(d.grupos) && d.grupos.length > 0 && d.grupos.every(txt)))
       && (!d.cx || (/^[\w-]{87}$/.test(d.cx.p) && /^[\w-]{22}$/.test(d.cx.l) && /^[\w-]{22}$/.test(d.cx.s)));
     return ok ? d : erro("Este arquivo não é um checklist, ou chegou incompleto. Peça para enviar de novo.");
   }
@@ -295,7 +299,7 @@ async function abrir(d){
 
 function after(){
   const t=tally(D.its,S.R),x=t.n-t.na||1,pf=D.pend.filter(p=>!pfull(pval(S.P[p.id],p),p)).length;
-  $("psub").textContent=(pf?pf+" de "+D.pend.length+" para responder.":"Todas respondidas.")+(isD(D.sgi)?" Lista tirada do SGI em "+brY(D.sgi)+".":"");
+  $("psub").textContent=(!D.pend.length?"Nenhuma pendência.":pf?pf+" de "+D.pend.length+" para responder.":"Todas respondidas.")+(isD(D.sgi)?" Lista tirada do SGI em "+brY(D.sgi)+".":"");
   $("b1").style.width=100*t.ok/x+"%";$("b2").style.width=100*t.no/x+"%";$("score").textContent=score(t);
   $("sinfo").textContent=(t.f||pf)?"Falta responder: "+[...(t.f?[t.f+(t.f===1?" item":" itens")]:[]),...(pf?[pf+(pf===1?" pendência":" pendências")+" do SGI"]:[])].join(" e ")+".":direto()?S.env?"Tudo respondido e enviado.":"Tudo respondido. Toque em Enviar resposta.":"Tudo respondido. Gere o arquivo de resposta e envie pelo WhatsApp.";
 }
@@ -306,10 +310,10 @@ function tela(){
   $("home").hidden=true;$("tela").hidden=false;$("nome").textContent="Checklist de "+D.nome;$("dia").textContent="Segunda, "+brY(D.w);
   ready=null;$("fim").hidden=true;enviado();
   checkUI($("list"),{w:D.w,its:D.its,get:i=>S.R[i]||{},save:(i,f)=>{const v=S.R[i]||{};S.R[i]={...v,...f(v)};keep()},add:mk,url,drop,after});
-  pendUI($("pend"),{w:D.w,list:D.pend,get:i=>S.P[i]||{},save:(i,f)=>{const v=S.P[i]||{};S.P[i]={...v,...f(v)};keep()},add:mk,url,drop,after});
+  pendUI($("pend"),{w:D.w,list:D.pend,grupos:D.grupos,get:i=>S.P[i]||{},save:(i,f)=>{const v=S.P[i]||{};S.P[i]={...v,...f(v)};keep()},add:mk,url,drop,after});
   const cb=()=>$("comb").replaceChildren(...D.comb.map(c=>{const on=!!S.C[c.id],r=el("div","row"+(on?" done":""));
     r.append(kids(el("div"),el("b","",c.t),el("span","mut","Prazo "+br(c.d))),btn(on?"Reabrir":"Concluir",()=>{S.C[c.id]=!on;keep();cb()},"",(on?"Reabrir: ":"Concluir: ")+c.t));return r}));cb();
-  $("sc").hidden=!D.comb.length;$("sp").hidden=!D.pend.length;scrollTo(0,0);
+  $("sc").hidden=!D.comb.length;$("sp").hidden=!D.pend.length&&!D.grupos;scrollTo(0,0);
 }
 async function home(){
   D=null;$("tela").hidden=true;$("home").hidden=false;
